@@ -26,19 +26,20 @@ export class ApiExceptionFilter implements ExceptionFilter {
           }
         : null;
     const fieldErrors = this.fieldErrors(payload);
-    const log = JSON.stringify({ requestId: request.requestId, method: request.method, path: request.originalUrl, status, error: exception instanceof Error ? exception.name : "UnknownError" });
+    const path = safeRequestPath(request.originalUrl);
+    const log = JSON.stringify({ requestId: request.requestId, method: request.method, path, status, error: exception instanceof Error ? exception.name : "UnknownError" });
     if (status >= 500) {
       this.logger.error(log);
       Sentry.withScope((scope) => {
         scope.setTag("request_id", request.requestId ?? "unknown");
-        scope.setContext("request", { method: request.method, path: request.originalUrl });
+        scope.setContext("request", { method: request.method, path });
         Sentry.captureException(exception);
       });
     }
     else this.logger.warn(log);
     response.status(status).json({
       error: {
-        code: this.codeFor(status),
+        code: this.codeFor(status, payload),
         message: this.safeMessage(payload, status),
         requestId: request.requestId,
         ...(fieldErrors ? { fieldErrors } : {})
@@ -65,11 +66,23 @@ export class ApiExceptionFilter implements ExceptionFilter {
     }, {});
   }
 
-  private codeFor(status: number) {
+  private codeFor(status: number, payload: string | object | null) {
+    if (payload && typeof payload === "object" && "code" in payload && typeof (payload as { code: unknown }).code === "string") {
+      return (payload as { code: string }).code;
+    }
     if (status === 400) return "validation_error";
     if (status === 401) return "unauthorized";
     if (status === 403) return "forbidden";
     if (status === 404) return "not_found";
+    if (status === 402) return "subscription_required";
+    if (status === 409) return "conflict";
+    if (status === 412) return "profile_incomplete";
+    if (status === 429) return "rate_limit_exceeded";
+    if (status === 503) return "service_unavailable";
     return status >= 500 ? "internal_error" : "request_failed";
   }
+}
+
+export function safeRequestPath(originalUrl: string | undefined): string {
+  return (originalUrl ?? "/").split("?", 1)[0] || "/";
 }

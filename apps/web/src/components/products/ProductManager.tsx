@@ -8,7 +8,7 @@ type Product = {
   id: string;
   masterSku: string;
   name: string;
-  costs: Array<{ id: string; marketplaceCode: string; marketplaceName: string; amount: string; currency: string }>;
+  costs: Array<{ id: string; marketplaceCode: string; marketplaceName: string; amount: string; currency: string; effectiveFrom: string }>;
   listings: Array<{ id: string; sku: string; marketplaceCode: string }>;
 };
 
@@ -33,10 +33,11 @@ export function ProductManager({ products }: Readonly<{ products: Product[] }>) 
     const result = await saveProductCost(id, {
       marketplaceCode: String(form.get("marketplaceCode")),
       amount: String(form.get("amount")),
-      currency: "INR"
+      currency: "INR",
+      effectiveFrom: String(form.get("effectiveFrom"))
     });
     setBusy(false);
-    setMessage(result.ok ? "Cost updated. Profit was recalculated." : result.error);
+    setMessage(result.ok ? "Cost updated. Profit recalculation is queued." : result.error);
     if (result.ok) location.reload();
   }
 
@@ -81,11 +82,12 @@ export function ProductManager({ products }: Readonly<{ products: Product[] }>) 
                       {!product.listings.length ? <span className="text-[var(--muted)]">No listings mapped</span> : null}
                     </div>
                   </td>
-                  <td>{product.costs.length ? product.costs.map((item) => <div key={item.id}>{item.marketplaceName}: <Money amount={item.amount} currency={item.currency} /></div>) : <span className="text-amber-700">Missing cost</span>}</td>
+                  <td>{product.costs.length ? product.costs.map((item) => <div key={item.id}>{item.marketplaceName}: <Money amount={item.amount} currency={item.currency} /><span className="block text-xs text-[var(--muted)]">Effective {new Intl.DateTimeFormat("en-IN", { dateStyle: "medium" }).format(new Date(item.effectiveFrom))}</span></div>) : <span className="text-amber-700">Missing cost</span>}</td>
                   <td>
-                    <form className="flex min-w-64 gap-2" onSubmit={(event) => void cost(event, product.id)}>
+                    <form className="grid min-w-72 gap-2" onSubmit={(event) => void cost(event, product.id)}>
                       <select aria-label="Marketplace" className="input" name="marketplaceCode"><option value="AMAZON">Amazon</option><option value="MEESHO">Meesho</option><option value="CSV">CSV</option></select>
                       <input aria-label="Cost in INR" className="input w-28" min="0" name="amount" placeholder="0.00" required step="0.01" type="number" />
+                      <input aria-label="Cost effective date" className="input" defaultValue={new Date().toISOString().slice(0, 10)} name="effectiveFrom" required type="date" />
                       <button className="button-secondary" disabled={busy}>Save</button>
                     </form>
                   </td>

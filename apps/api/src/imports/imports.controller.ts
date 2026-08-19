@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from "@nestjs/common";
 import type { AuthenticatedUser } from "../auth/auth.types";
 import { CurrentUser } from "../auth/current-user.decorator";
 import { ImportsService } from "./imports.service";
@@ -15,6 +15,7 @@ export class ImportsController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   preview(@Body() body: unknown) { return this.imports.preview(body); }
   @Post("confirm")
+  @HttpCode(HttpStatus.ACCEPTED)
   @Throttle({ default: { limit: 2, ttl: 60_000 } })
   confirm(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) { return this.imports.confirm(user, body); }
   @Get()

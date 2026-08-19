@@ -1,0 +1,11 @@
+{
+  "timestamp": "2026-08-19T16:24:11.105Z",
+  "projectRoot": "/Users/vedprakash/Desktop/Development/Projects/eCommerce",
+  "structure": {
+    "hasPackageJson": true,
+    "hasTsConfig": false,
+    "hasClaudeConfig": true,
+    "hasClaudeFlow": true
+  },
+  "scannedAt": 1787156651105
+}

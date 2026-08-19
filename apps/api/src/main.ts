@@ -10,8 +10,10 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { rawBody: true });
   const config = app.get(ConfigService);
   const webOrigins = (config.get<string>("WEB_ORIGIN") ?? "http://localhost:3000").split(",").map((origin) => origin.trim());
+  const trustProxyHops = config.get<number>("TRUST_PROXY_HOPS") ?? 0;
 
   app.setGlobalPrefix("api/v1", { exclude: ["health/live", "health/ready"] });
+  if (trustProxyHops > 0) app.set("trust proxy", trustProxyHops);
   app.useBodyParser("json", { limit: "6mb" });
   app.use(helmet());
   app.enableShutdownHooks();
@@ -19,7 +21,8 @@ async function bootstrap() {
   app.enableCors({
     origin: webOrigins,
     credentials: true,
-    allowedHeaders: ["authorization", "content-type"],
+    allowedHeaders: ["authorization", "content-type", "x-request-id"],
+    exposedHeaders: ["x-request-id", "retry-after", "x-ratelimit-limit", "x-ratelimit-remaining", "x-ratelimit-reset"],
     methods: ["GET", "PUT", "POST", "PATCH", "DELETE", "OPTIONS"]
   });
 

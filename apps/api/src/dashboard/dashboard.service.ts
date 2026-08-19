@@ -12,10 +12,11 @@ export class DashboardService {
   async overview(user: AuthenticatedUser, days = 30) {
     const sellerProfileId = this.context.requireSellerProfileId(user);
     const from = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-    const [orderCount, orderTotals, returnCount, connections, notifications, recentOrders, mismatches, trend] = await Promise.all([
+    const [profile, orderCount, orderTotals, returnedOrders, connections, notifications, recentOrders, mismatches, trend] = await Promise.all([
+      this.prisma.sellerProfile.findUnique({ where: { id: sellerProfileId }, select: { notifySettlementMismatch: true } }),
       this.prisma.order.count({ where: { sellerProfileId, orderDate: { gte: from } } }),
       this.prisma.order.aggregate({ where: { sellerProfileId, orderDate: { gte: from } }, _sum: { revenue: true, estimatedProfit: true } }),
-      this.prisma.return.count({ where: { sellerProfileId, returnDate: { gte: from } } }),
+      this.prisma.return.groupBy({ by: ["orderId"], where: { sellerProfileId, order: { orderDate: { gte: from } } } }),
       this.prisma.marketplaceConnection.findMany({ where: { sellerProfileId }, include: { marketplace: true }, orderBy: { createdAt: "asc" } }),
       this.prisma.notification.findMany({ where: { sellerProfileId, readAt: null }, orderBy: { createdAt: "desc" }, take: 10 }),
       this.prisma.order.findMany({ where: { sellerProfileId }, include: { marketplace: true }, orderBy: [{ orderDate: "desc" }, { id: "desc" }], take: 5 }),
@@ -38,10 +39,10 @@ export class DashboardService {
     }));
     return {
       periodDays: days,
-      kpis: { revenue: orderTotals._sum.revenue?.toFixed(2) ?? "0.00", totalOrders: orderCount, estimatedProfit: orderTotals._sum.estimatedProfit?.toFixed(2) ?? "0.00", returnRate: orderCount ? Number(((returnCount / orderCount) * 100).toFixed(2)) : 0, currency: "INR" },
+      kpis: { revenue: orderTotals._sum.revenue?.toFixed(2) ?? "0.00", totalOrders: orderCount, estimatedProfit: orderTotals._sum.estimatedProfit?.toFixed(2) ?? "0.00", returnRate: orderCount ? Number(((returnedOrders.length / orderCount) * 100).toFixed(2)) : 0, currency: "INR" },
       trend: trend.map((row) => ({ date: row.day.toISOString(), revenue: row.revenue.toFixed(2), profit: row.profit.toFixed(2), orders: Number(row.orders) })),
       connections: connections.map((item) => ({ id: item.id, marketplaceCode: item.marketplace.code, marketplaceName: item.marketplace.displayName, displayName: item.displayName, status: item.status, lastSuccessfulSyncAt: item.lastSuccessfulSyncAt?.toISOString() ?? null })),
-      attention: [...notifications.map((item) => ({ ...item, createdAt: item.createdAt.toISOString() })), ...settlementAttention].slice(0, 10),
+      attention: [...notifications.map((item) => ({ ...item, createdAt: item.createdAt.toISOString() })), ...(profile?.notifySettlementMismatch === false ? [] : settlementAttention)].slice(0, 10),
       recentOrders: recentOrders.map((item) => ({ id: item.id, externalOrderId: item.externalOrderId, marketplaceCode: item.marketplace.code, marketplaceName: item.marketplace.displayName, orderDate: item.orderDate.toISOString(), status: item.status, revenue: item.revenue.toFixed(2), estimatedProfit: item.estimatedProfit.toFixed(2), currency: item.currency }))
     };
   }

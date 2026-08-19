@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "../../lib/supabase/browser";
 
 type FactorSummary = {
@@ -10,7 +11,8 @@ type FactorSummary = {
   status: string;
 };
 
-export function MfaSettings() {
+export function MfaSettings({ setupRequired = false }: Readonly<{ setupRequired?: boolean }>) {
+  const router = useRouter();
   const [factors, setFactors] = useState<FactorSummary[]>([]);
   const [factorId, setFactorId] = useState<string | null>(null);
   const [qrCode, setQrCode] = useState<string | null>(null);
@@ -95,7 +97,13 @@ export function MfaSettings() {
     setFactorId(null);
     setQrCode(null);
     setSecret(null);
+    if (setupRequired) {
+      router.replace("/dashboard");
+      router.refresh();
+      return;
+    }
     await loadFactors();
+    router.refresh();
   }
 
   async function removeFactor(id: string) {

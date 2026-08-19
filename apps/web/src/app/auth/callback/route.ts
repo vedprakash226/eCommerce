@@ -5,7 +5,7 @@ import { safeCallbackPath } from "../../../lib/safe-redirect";
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url);
   const code = requestUrl.searchParams.get("code");
-  const requestedNext = requestUrl.searchParams.get("next") ?? "/dashboard";
+  const requestedNext = requestUrl.searchParams.get("next") ?? "/settings/profile";
   const next = safeCallbackPath(requestedNext, requestUrl.origin);
 
   if (code) {

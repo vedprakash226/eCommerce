@@ -19,6 +19,10 @@ export class SubscriptionGuard implements CanActivate {
       await this.prisma.subscription.update({ where: { id: subscription.id }, data: { status: "EXPIRED" } });
       throw new HttpException("Your free trial has expired", 402);
     }
+    const activeGraceBoundary = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    if (subscription.status === "ACTIVE" && (!subscription.currentPeriodEnd || subscription.currentPeriodEnd <= activeGraceBoundary)) {
+      throw new HttpException("Subscription renewal could not be confirmed", 402);
+    }
     if (!["TRIALING", "ACTIVE"].includes(subscription.status)) throw new HttpException("An active subscription is required", 402);
     return true;
   }

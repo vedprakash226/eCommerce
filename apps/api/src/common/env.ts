@@ -1,14 +1,18 @@
 import { z } from "zod";
 
 const optionalUrl = z.string().url().optional().or(z.literal(""));
+const encryptionKey = z.string().refine((value) => {
+  try { return Buffer.from(value, "base64").length === 32; } catch { return false; }
+}, "Must be a base64-encoded 32-byte key");
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(4000),
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(2).default(0),
   WEB_ORIGIN: z.string().min(1).default("http://localhost:3000"),
   DATABASE_URL: z.string().min(1),
   SUPABASE_URL: z.string().url(),
   SUPABASE_JWT_SECRET: z.string().min(16).optional(),
-  MARKETPLACE_CREDENTIAL_ENCRYPTION_KEY: z.string().optional(),
+  MARKETPLACE_CREDENTIAL_ENCRYPTION_KEY: encryptionKey,
   AMAZON_LWA_CLIENT_ID: z.string().optional(),
   AMAZON_LWA_CLIENT_SECRET: z.string().optional(),
   AMAZON_OAUTH_APPLICATION_ID: z.string().optional(),
@@ -19,8 +23,18 @@ const envSchema = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
   RAZORPAY_MONTHLY_PLAN_ID: z.string().optional(),
   RAZORPAY_ANNUAL_PLAN_ID: z.string().optional(),
-  SENTRY_DSN: optionalUrl,
-  SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1).optional()
+  SENTRY_DSN: optionalUrl
+}).superRefine((config, context) => {
+  const groups = [
+    { name: "Amazon", keys: ["AMAZON_LWA_CLIENT_ID", "AMAZON_LWA_CLIENT_SECRET", "AMAZON_OAUTH_APPLICATION_ID", "AMAZON_OAUTH_REDIRECT_URI"] as const },
+    { name: "Razorpay", keys: ["RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET", "RAZORPAY_MONTHLY_PLAN_ID", "RAZORPAY_ANNUAL_PLAN_ID"] as const }
+  ];
+  for (const group of groups) {
+    const configured = group.keys.filter((key) => Boolean(config[key]));
+    if (configured.length > 0 && configured.length < group.keys.length) {
+      context.addIssue({ code: "custom", path: [group.keys.find((key) => !config[key])!], message: `${group.name} configuration must be complete` });
+    }
+  }
 });
 
 export function validateEnv(config: Record<string, unknown>) {

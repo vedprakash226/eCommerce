@@ -1,4 +1,4 @@
-FROM node:20.19.4-alpine AS build
+FROM node:22.22.2-alpine AS build
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -18,7 +18,7 @@ RUN npm run db:generate \
   && npm run build --workspace @ecommerce/api \
   && npm prune --omit=dev
 
-FROM node:20.19.4-alpine AS runtime
+FROM node:22.22.2-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 RUN addgroup -S app && adduser -S app -G app

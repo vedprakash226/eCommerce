@@ -62,6 +62,7 @@ export const productCostSchema = z.object({
   marketplaceCode: marketplaceCodeSchema,
   amount: z.string().trim().regex(/^\d{1,12}(\.\d{1,2})?$/, "Enter a valid non-negative amount"),
   currency: z.literal("INR").default("INR"),
+  effectiveFrom: z.iso.date(),
   notes: z.string().trim().max(500).optional()
 });
 

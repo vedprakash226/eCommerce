@@ -39,12 +39,12 @@ export function SignupForm() {
       const { data, error } = await supabase.auth.signUp({
         email: normalizedEmail,
         password: validPassword.data,
-        options: { emailRedirectTo: `${env.appUrl}/auth/callback` }
+        options: { emailRedirectTo: `${env.appUrl}/auth/callback?next=${encodeURIComponent("/settings/profile")}` }
       });
       if (error) {
         setFeedback({ kind: "error", text: signupErrorMessage(error) });
       } else if (data.session) {
-        router.replace("/settings/security?setup=required");
+        router.replace("/settings/profile");
         router.refresh();
       } else {
         router.replace("/verify-email");

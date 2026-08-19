@@ -4,6 +4,13 @@ import { createSupabaseServerClient } from "./supabase/server";
 
 type ApiError = { error?: { message?: string; code?: string; requestId?: string } };
 
+export class ApiRequestError extends Error {
+  constructor(message: string, readonly code?: string, readonly requestId?: string) {
+    super(message);
+    this.name = "ApiRequestError";
+  }
+}
+
 function apiBaseUrl() {
   const value = process.env.API_URL;
   if (!value) {
@@ -37,7 +44,7 @@ export async function apiServerFetch<T>(path: string, init?: RequestInit): Promi
   if (response.status === 401) redirect("/login");
   if (!response.ok) {
     const payload = await response.json().catch(() => null) as ApiError | null;
-    throw new Error(payload?.error?.message ?? "The request could not be completed");
+    throw new ApiRequestError(payload?.error?.message ?? "The request could not be completed", payload?.error?.code, payload?.error?.requestId);
   }
   if (response.status === 204) return undefined as T;
   return response.json() as Promise<T>;

@@ -61,7 +61,7 @@ export class ConnectionsService {
     return { authorizeUrl: authorizeUrl.toString(), expiresInSeconds: 600 };
   }
 
-  async completeAmazonAuthorization(input: { state: string; code: string }) {
+  async completeAmazonAuthorization(input: { state: string; code: string; externalSellerId: string }) {
     const state = await this.prisma.oAuthState.findUnique({ where: { tokenHash: this.hash(input.state) } });
     if (!state || state.provider !== "AMAZON" || state.consumedAt || state.expiresAt <= new Date()) {
       throw new BadRequestException("Amazon authorization state is invalid or expired");
@@ -72,11 +72,11 @@ export class ConnectionsService {
       const claimed = await transaction.oAuthState.updateMany({ where: { id: state.id, consumedAt: null, expiresAt: { gt: new Date() } }, data: { consumedAt: new Date() } });
       if (claimed.count !== 1) throw new BadRequestException("Amazon authorization state was already used");
       const saved = await transaction.marketplaceConnection.upsert({
-        where: { sellerProfileId_marketplaceId_externalSellerId: { sellerProfileId: state.sellerProfileId, marketplaceId: marketplace.id, externalSellerId: "amazon-india" } },
+        where: { sellerProfileId_marketplaceId_externalSellerId: { sellerProfileId: state.sellerProfileId, marketplaceId: marketplace.id, externalSellerId: input.externalSellerId } },
         update: { status: "CONNECTED", lastErrorCode: null, lastErrorMessage: null },
-        create: { sellerProfileId: state.sellerProfileId, marketplaceId: marketplace.id, externalSellerId: "amazon-india", displayName: "Amazon India", status: "CONNECTED", capabilities: marketplace.capabilities }
+        create: { sellerProfileId: state.sellerProfileId, marketplaceId: marketplace.id, externalSellerId: input.externalSellerId, displayName: `Amazon India · ${input.externalSellerId}`, status: "CONNECTED", capabilities: marketplace.capabilities }
       });
-      const encrypted = this.vault.encrypt({ refreshToken: token.refreshToken, marketplaceId: "A21TJRUUN4KGV" }, saved.id);
+      const encrypted = this.vault.encrypt({ refreshToken: token.refreshToken, marketplaceId: "A21TJRUUN4KGV", externalSellerId: input.externalSellerId }, saved.id);
       await transaction.marketplaceCredential.upsert({ where: { connectionId: saved.id }, update: encrypted, create: { connectionId: saved.id, ...encrypted } });
       return saved;
     });

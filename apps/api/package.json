@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "dotenv -e ../../.env -- sh -c 'NODE_ENV=development nest start --watch'",
     "build": "nest build",
-    "start": "dotenv -e ../../.env -- sh -c 'NODE_ENV=production node dist/main.js'",
+    "start": "NODE_ENV=production node dist/main.js",
     "lint": "eslint src --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"

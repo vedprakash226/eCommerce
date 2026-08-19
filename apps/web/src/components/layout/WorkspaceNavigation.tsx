@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { LogoutButton } from "../auth/LogoutButton";
 import { Brand } from "../shared/Brand";
-import { Icon } from "../shared/Icon";
+import { Icon, type IconName } from "../shared/Icon";
+import { canAccessWorkspacePath, workspaceUnlockReason, type WorkspaceAccessStage } from "../../lib/workspace-access";
+import { useWorkspaceAccess } from "./WorkspaceAccessProvider";
 
 const primary = [
   ["Overview", "/dashboard", "dashboard"], ["Orders", "/orders", "orders"],
@@ -24,8 +26,16 @@ function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavigationLinks({ pathname, onNavigate }: Readonly<{ pathname: string; onNavigate?: () => void }>) {
-  return <nav aria-label="Primary navigation" className="workspace-nav">{[primary, secondary].map((group, index) => <div className={index ? "workspace-nav-group" : undefined} key={index}>{group.map(([label, href, icon]) => { const active = isActive(pathname, href); return <Link aria-current={active ? "page" : undefined} className="nav-link" href={href} key={href} onClick={onNavigate}><Icon name={icon} size={19} /><span>{label}</span></Link>; })}</div>)}</nav>;
+function NavigationItem({ label, href, icon, active, stage, onNavigate }: Readonly<{ label: string; href: string; icon: IconName; active: boolean; stage: WorkspaceAccessStage; onNavigate?: () => void }>) {
+  if (!canAccessWorkspacePath(stage, href)) {
+    const reason = workspaceUnlockReason(stage);
+    return <span aria-disabled="true" className="nav-link nav-link-disabled" role="link" title={reason}><Icon name={icon} size={19} /><span>{label}</span><span className="sr-only"> — {reason}</span></span>;
+  }
+  return <Link aria-current={active ? "page" : undefined} className="nav-link" href={href} onClick={onNavigate}><Icon name={icon} size={19} /><span>{label}</span></Link>;
+}
+
+function NavigationLinks({ pathname, stage, onNavigate }: Readonly<{ pathname: string; stage: WorkspaceAccessStage; onNavigate?: () => void }>) {
+  return <nav aria-label="Primary navigation" className="workspace-nav">{[primary, secondary].map((group, index) => <div className={index ? "workspace-nav-group" : undefined} key={index}>{group.map(([label, href, icon]) => <NavigationItem active={isActive(pathname, href)} href={href} icon={icon} key={href} label={label} onNavigate={onNavigate} stage={stage} />)}</div>)}</nav>;
 }
 
 function UserSummary({ email }: Readonly<{ email: string }>) {
@@ -35,6 +45,7 @@ function UserSummary({ email }: Readonly<{ email: string }>) {
 
 export function WorkspaceNavigation({ email }: Readonly<{ email: string }>) {
   const pathname = usePathname();
+  const stage = useWorkspaceAccess();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLElement>(null);
@@ -57,5 +68,5 @@ export function WorkspaceNavigation({ email }: Readonly<{ email: string }>) {
     window.addEventListener("keydown", handleKey);
     return () => { window.removeEventListener("keydown", handleKey); document.body.style.overflow = previousOverflow; trigger?.focus(); };
   }, [open]);
-  return <><aside className="workspace-sidebar"><div className="workspace-brand"><Brand /></div><NavigationLinks pathname={pathname} /><UserSummary email={email} /></aside><header className="workspace-mobile-header"><button aria-expanded={open} aria-label="Open navigation" className="icon-button" onClick={() => setOpen(true)} ref={triggerRef} type="button"><Icon name="menu" /></button><Brand /><LogoutButton compact /></header>{open ? <div aria-label="Mobile navigation" aria-modal="true" className="mobile-nav-layer" role="dialog"><button aria-label="Close navigation" className="mobile-nav-backdrop" onClick={() => setOpen(false)} type="button" /><aside className="mobile-nav-panel" ref={panelRef}><div className="workspace-brand"><Brand /><button aria-label="Close navigation" className="icon-button" onClick={() => setOpen(false)} type="button"><Icon name="x" /></button></div><NavigationLinks onNavigate={() => setOpen(false)} pathname={pathname} /><UserSummary email={email} /></aside></div> : null}</>;
+  return <><aside className="workspace-sidebar"><div className="workspace-brand"><Brand /></div><NavigationLinks pathname={pathname} stage={stage} /><UserSummary email={email} /></aside><header className="workspace-mobile-header"><button aria-expanded={open} aria-label="Open navigation" className="icon-button" onClick={() => setOpen(true)} ref={triggerRef} type="button"><Icon name="menu" /></button><Brand /><LogoutButton compact /></header>{open ? <div aria-label="Mobile navigation" aria-modal="true" className="mobile-nav-layer" role="dialog"><button aria-label="Close navigation" className="mobile-nav-backdrop" onClick={() => setOpen(false)} type="button" /><aside className="mobile-nav-panel" ref={panelRef}><div className="workspace-brand"><Brand /><button aria-label="Close navigation" className="icon-button" onClick={() => setOpen(false)} type="button"><Icon name="x" /></button></div><NavigationLinks onNavigate={() => setOpen(false)} pathname={pathname} stage={stage} /><UserSummary email={email} /></aside></div> : null}</>;
 }

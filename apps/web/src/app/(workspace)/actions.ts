@@ -3,7 +3,7 @@
 import type { ImportConfirmInput, ImportPreviewInput, SellerProfileInput } from "@ecommerce/shared";
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
-import { apiServerFetch } from "../../lib/server-api";
+import { ApiRequestError, apiServerFetch } from "../../lib/server-api";
 
 export type ActionResult<T = unknown> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -14,6 +14,9 @@ async function execute<T>(operation: () => Promise<T>, paths: string[] = []): Pr
     return { ok: true, data };
   } catch (error) {
     unstable_rethrow(error);
+    if (error instanceof ApiRequestError) {
+      return { ok: false, error: `${error.message}${error.requestId ? ` (Request ID: ${error.requestId})` : ""}` };
+    }
     return { ok: false, error: error instanceof Error ? error.message : "The request could not be completed" };
   }
 }
@@ -46,8 +49,11 @@ export async function saveProduct(input: { masterSku: string; name: string }) {
   return execute(() => apiServerFetch("/products", { method: "POST", body: JSON.stringify(input) }), ["/products"]);
 }
 
-export async function saveProductCost(id: string, input: { marketplaceCode: string; amount: string; currency: string; notes?: string }) {
-  return execute(() => apiServerFetch(`/products/${encodeURIComponent(id)}/cost`, { method: "PUT", body: JSON.stringify(input) }), ["/products", "/dashboard", "/orders"]);
+export async function saveProductCost(id: string, input: { marketplaceCode: string; amount: string; currency: string; effectiveFrom: string; notes?: string }) {
+  return execute(() => apiServerFetch(`/products/${encodeURIComponent(id)}/cost`, {
+    method: "PUT",
+    body: JSON.stringify(input)
+  }), ["/products", "/dashboard", "/orders"]);
 }
 
 export async function mapMarketplaceProduct(listingId: string, productId: string) {

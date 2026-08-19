@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ProfileForm } from "../../../components/profile/ProfileForm";
+import { redirect } from "next/navigation";
 import { DateTime, Money } from "../../../components/shared/Format";
 import { Icon } from "../../../components/shared/Icon";
 import { PageHeader } from "../../../components/shared/PageHeader";
@@ -18,9 +18,7 @@ type Dashboard = {
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const profile = await apiServerFetch<ProfileResponse>("/profile");
-  if (!profile.profile) {
-    return <><PageHeader eyebrow="Welcome" title="Create your seller workspace" description="Add the business details used to scope all marketplace data. Your 7-day trial starts when you save this profile." /><ProfileForm initialProfile={null} /></>;
-  }
+  if (!profile.profile) redirect("/settings/profile?onboarding=required");
   const { days } = await searchParams;
   const dashboard = await apiServerFetch<Dashboard>(`/dashboard?days=${encodeURIComponent(days ?? "30")}`);
   return (

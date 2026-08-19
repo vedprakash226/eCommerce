@@ -18,16 +18,22 @@ export class AccountGuard implements CanActivate {
       include: { sellerProfile: { select: { id: true } } }
     });
     if (!user) {
-      user = await this.prisma.user.create({
-        data: {
+      await this.prisma.user.createMany({
+        data: [{
           supabaseUserId: request.user.supabaseUserId,
           email: request.user.email,
           emailVerifiedAt: request.user.emailVerifiedAt,
           lastLoginAt: new Date()
-        },
+        }],
+        skipDuplicates: true
+      });
+      user = await this.prisma.user.findUnique({
+        where: { supabaseUserId: request.user.supabaseUserId },
         include: { sellerProfile: { select: { id: true } } }
       });
-    } else if (user.email !== request.user.email || (!user.emailVerifiedAt && request.user.emailVerifiedAt)) {
+      if (!user) throw new ForbiddenException("This account could not be provisioned");
+    }
+    if (user.email !== request.user.email || (!user.emailVerifiedAt && request.user.emailVerifiedAt)) {
       user = await this.prisma.user.update({
         where: { id: user.id },
         data: {

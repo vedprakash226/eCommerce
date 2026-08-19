@@ -47,6 +47,18 @@
         "agent": "coder",
         "success": true
       }
+    },
+    "routing-decision:task-mt08g0eg": {
+      "key": "routing-decision:task-mt08g0eg",
+      "value": "{\"task\":\"Implement and validate MVP onboarding gates and cross-module hardening\",\"agent\":\"codex\",\"success\":true,\"quality\":0.97,\"keywords\":[\"implement\",\"validate\",\"mvp\",\"onboarding\",\"gates\",\"cross-module\",\"hardening\"]}",
+      "namespace": "patterns",
+      "createdAt": "2026-08-19T16:09:56.898Z",
+      "metadata": {
+        "type": "routing-decision",
+        "confidence": 0.97,
+        "agent": "codex",
+        "success": true
+      }
     }
   },
   "version": "3.0.0"

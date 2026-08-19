@@ -1,0 +1,5 @@
+ALTER INDEX "product_costs_seller_product_marketplace_effective_key"
+RENAME TO "product_costs_effective_identity_key";
+
+ALTER INDEX "subscriptions_checkout_operation_status_checkout_requested_at_i"
+RENAME TO "subscriptions_checkout_pending_idx";

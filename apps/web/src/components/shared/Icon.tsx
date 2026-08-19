@@ -1,4 +1,4 @@
-type IconName =
+export type IconName =
   | "alert" | "arrow" | "box" | "calendar" | "check" | "chevron" | "dashboard"
   | "database" | "file" | "help" | "import" | "lock" | "logout" | "mail" | "menu"
   | "orders" | "payments" | "products" | "returns" | "search" | "settings" | "shield"

@@ -135,8 +135,9 @@ export class SyncService {
           create: { sellerProfileId: connection.sellerProfileId, marketplaceId: connection.marketplaceId, connectionId: connection.id, productId: product.id, sku: item.sku, title: item.title }
         });
         const mappedProductId = listing.productId ?? product.id;
-        const cost = await transaction.productCost.findUnique({
-          where: { sellerProfileId_productId_marketplaceId: { sellerProfileId: connection.sellerProfileId, productId: mappedProductId, marketplaceId: connection.marketplaceId } }
+        const cost = await transaction.productCost.findFirst({
+          where: { sellerProfileId: connection.sellerProfileId, productId: mappedProductId, marketplaceId: connection.marketplaceId, effectiveFrom: { lte: order.orderDate } },
+          orderBy: { effectiveFrom: "desc" }
         });
         const productCost = cost?.currency === order.currency
           ? fromMinorUnits(toMinorUnits(cost.amount.toString()) * BigInt(item.quantity))
@@ -188,11 +189,14 @@ export class SyncService {
     const shouldRetry = connectorError.retryable && job.attempts < 5;
     const retryAt = new Date(Date.now() + Math.min(60, 2 ** job.attempts) * 60_000);
     const connectionStatus = connectorError.code === "AUTHORIZATION" ? "REAUTH_REQUIRED" : "SYNC_FAILED";
-    await this.prisma.$transaction([
-      this.prisma.syncJob.update({ where: { id: job.id }, data: { status: shouldRetry ? "PENDING" : "FAILED", scheduledAt: shouldRetry ? retryAt : undefined, completedAt: shouldRetry ? null : new Date(), errorCode: connectorError.code, errorMessage: connectorError.message } }),
-      this.prisma.syncState.upsert({ where: { connectionId_dataType: { connectionId: job.connectionId, dataType: "ORDERS" } }, update: { status: "FAILED", lastFailedAt: new Date(), consecutiveFailures: { increment: 1 }, retryAfter: shouldRetry ? retryAt : null, errorCode: connectorError.code, errorMessage: connectorError.message }, create: { connectionId: job.connectionId, dataType: "ORDERS", status: "FAILED", lastFailedAt: new Date(), consecutiveFailures: 1, retryAfter: shouldRetry ? retryAt : null, errorCode: connectorError.code, errorMessage: connectorError.message } }),
-      this.prisma.marketplaceConnection.update({ where: { id: job.connectionId }, data: { status: connectionStatus, lastErrorCode: connectorError.code, lastErrorMessage: connectorError.message } }),
-      this.prisma.notification.upsert({ where: { sellerProfileId_dedupeKey: { sellerProfileId: job.connection.sellerProfileId, dedupeKey: `sync:${job.connectionId}:ORDERS` } }, update: { message: connectorError.message, readAt: null }, create: { sellerProfileId: job.connection.sellerProfileId, type: connectorError.code === "AUTHORIZATION" ? "CONNECTION_EXPIRED" : "SYNC_FAILURE", severity: "WARNING", title: "Marketplace sync needs attention", message: connectorError.message, href: "/settings/connections", sourceEntityId: job.connectionId, dedupeKey: `sync:${job.connectionId}:ORDERS` } })
-    ]);
+    const preferences = await this.prisma.sellerProfile.findUnique({ where: { id: job.connection.sellerProfileId }, select: { notifySyncFailures: true } });
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.syncJob.update({ where: { id: job.id }, data: { status: shouldRetry ? "PENDING" : "FAILED", scheduledAt: shouldRetry ? retryAt : undefined, completedAt: shouldRetry ? null : new Date(), errorCode: connectorError.code, errorMessage: connectorError.message } });
+      await transaction.syncState.upsert({ where: { connectionId_dataType: { connectionId: job.connectionId, dataType: "ORDERS" } }, update: { status: "FAILED", lastFailedAt: new Date(), consecutiveFailures: { increment: 1 }, retryAfter: shouldRetry ? retryAt : null, errorCode: connectorError.code, errorMessage: connectorError.message }, create: { connectionId: job.connectionId, dataType: "ORDERS", status: "FAILED", lastFailedAt: new Date(), consecutiveFailures: 1, retryAfter: shouldRetry ? retryAt : null, errorCode: connectorError.code, errorMessage: connectorError.message } });
+      await transaction.marketplaceConnection.update({ where: { id: job.connectionId }, data: { status: connectionStatus, lastErrorCode: connectorError.code, lastErrorMessage: connectorError.message } });
+      if (preferences?.notifySyncFailures !== false) {
+        await transaction.notification.upsert({ where: { sellerProfileId_dedupeKey: { sellerProfileId: job.connection.sellerProfileId, dedupeKey: `sync:${job.connectionId}:ORDERS` } }, update: { message: connectorError.message, readAt: null }, create: { sellerProfileId: job.connection.sellerProfileId, type: connectorError.code === "AUTHORIZATION" ? "CONNECTION_EXPIRED" : "SYNC_FAILURE", severity: "WARNING", title: "Marketplace sync needs attention", message: connectorError.message, href: "/settings/connections", sourceEntityId: job.connectionId, dedupeKey: `sync:${job.connectionId}:ORDERS` } });
+      }
+    });
   }
 }

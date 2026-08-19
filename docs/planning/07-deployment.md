@@ -7,7 +7,7 @@ Use separate Supabase projects, databases, Amazon/Razorpay applications, encrypt
 ## Release order
 
 1. Back up the database and confirm restore evidence.
-2. Run `npm ci`, Prisma validation, lint, typecheck, tests, build, and dependency audit against the exact source revision.
+2. Use Node.js 22.22.2 or newer. Run `npm ci`, Prisma validation, lint, typecheck, unit tests, Playwright, build, the API container health smoke, and dependency audit against the exact source revision.
 3. Apply `prisma migrate deploy` once.
 4. Deploy API, verify `/health/live` and `/health/ready`, then deploy web.
 5. Exercise login/MFA, dashboard, CSV preview, and a staging webhook; monitor errors and failed jobs.

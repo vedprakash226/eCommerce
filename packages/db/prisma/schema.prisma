@@ -157,6 +157,7 @@ model SellerProfile {
   products                 Product[]
   marketplaceProducts      MarketplaceProduct[]
   productCosts             ProductCost[]
+  productCostRecalculations ProductCostRecalculation[]
   orders                   Order[]
   returns                  Return[]
   settlements              Settlement[]
@@ -180,6 +181,7 @@ model Marketplace {
   connections         MarketplaceConnection[]
   marketplaceProducts MarketplaceProduct[]
   productCosts        ProductCost[]
+  productCostRecalculations ProductCostRecalculation[]
   orders              Order[]
   returns             Return[]
   settlements         Settlement[]
@@ -283,6 +285,7 @@ model Product {
   sellerProfile       SellerProfile        @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
   marketplaceProducts MarketplaceProduct[]
   productCosts        ProductCost[]
+  costRecalculations  ProductCostRecalculation[]
   orderItems          OrderItem[]
 
   @@unique([sellerProfileId, masterSku])
@@ -327,9 +330,32 @@ model ProductCost {
   product         Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
   marketplace     Marketplace   @relation(fields: [marketplaceId], references: [id], onDelete: Restrict)
 
-  @@unique([sellerProfileId, productId, marketplaceId])
+  @@unique([sellerProfileId, productId, marketplaceId, effectiveFrom], map: "product_costs_effective_identity_key")
   @@index([sellerProfileId, marketplaceId])
   @@map("product_costs")
+}
+
+model ProductCostRecalculation {
+  id              String        @id @default(uuid())
+  sellerProfileId String        @map("seller_profile_id")
+  productId       String        @map("product_id")
+  marketplaceId   String        @map("marketplace_id")
+  requestedAt     DateTime      @default(now()) @map("requested_at")
+  lockedAt        DateTime?     @map("locked_at")
+  cursorOrderId   String?       @map("cursor_order_id")
+  cursorItemId    String?       @map("cursor_item_id")
+  retryAfter      DateTime?     @map("retry_after")
+  failedAt        DateTime?     @map("failed_at")
+  lastError       String?       @map("last_error") @db.VarChar(128)
+  attempts        Int           @default(0)
+  revision        Int           @default(1)
+  sellerProfile   SellerProfile @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  product         Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  marketplace     Marketplace   @relation(fields: [marketplaceId], references: [id], onDelete: Restrict)
+
+  @@unique([sellerProfileId, productId, marketplaceId], map: "product_cost_recalculations_identity_key")
+  @@index([lockedAt, requestedAt], map: "product_cost_recalculations_claim_idx")
+  @@map("product_cost_recalculations")
 }
 
 model Order {
@@ -479,6 +505,13 @@ model ImportJob {
   processedRows   Int              @default(0) @map("processed_rows")
   failedRows      Int              @default(0) @map("failed_rows")
   mapping         Json?
+  stagedCiphertext String?         @map("staged_ciphertext") @db.Text
+  stagedIv         String?         @map("staged_iv")
+  stagedAuthTag    String?         @map("staged_auth_tag")
+  stagedKeyVersion Int?            @map("staged_key_version")
+  lockedAt        DateTime?        @map("locked_at")
+  processingToken String?          @map("processing_token")
+  attempts        Int              @default(0)
   errorSummary    String?          @map("error_summary")
   completedAt     DateTime?        @map("completed_at")
   createdAt       DateTime         @default(now()) @map("created_at")
@@ -489,6 +522,7 @@ model ImportJob {
   @@unique([sellerProfileId, marketplaceId, dataType, fileHash], map: "import_jobs_import_identity_key")
   @@index([sellerProfileId, createdAt(sort: Desc)])
   @@index([status, createdAt])
+  @@index([status, lockedAt])
   @@map("import_jobs")
 }
 
@@ -536,11 +570,18 @@ model Subscription {
   cancelAtPeriodEnd      Boolean            @default(false) @map("cancel_at_period_end")
   cancelledAt            DateTime?          @map("cancelled_at")
   providerUpdatedAt      DateTime?          @map("provider_updated_at")
+  checkoutOperationId    String?            @map("checkout_operation_id")
+  checkoutOperationStatus String?           @map("checkout_operation_status") @db.VarChar(16)
+  checkoutRequestedPlan  SubscriptionPlan?  @map("checkout_requested_plan")
+  checkoutRequestedAt    DateTime?           @map("checkout_requested_at")
+  reconciliationLockedAt DateTime?           @map("reconciliation_locked_at")
   createdAt              DateTime           @default(now()) @map("created_at")
   updatedAt              DateTime           @updatedAt @map("updated_at")
   sellerProfile          SellerProfile      @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
 
   @@index([status, trialEndsAt])
+  @@index([checkoutOperationStatus, checkoutRequestedAt], map: "subscriptions_checkout_pending_idx")
+  @@index([reconciliationLockedAt, providerUpdatedAt], map: "subscriptions_reconciliation_claim_idx")
   @@map("subscriptions")
 }
 

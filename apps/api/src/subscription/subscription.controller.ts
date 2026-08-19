@@ -17,7 +17,7 @@ export class SubscriptionController {
   @Post("subscription/cancel")
   @RequireAal2()
   cancel(@CurrentUser() user: AuthenticatedUser) { return this.subscriptions.cancel(user); }
-  @Post("webhooks/razorpay")
+  @Post(["subscription/webhooks/razorpay", "webhooks/razorpay"])
   @Public()
   webhook(@Req() request: RawBodyRequest<Request>, @Headers("x-razorpay-signature") signature?: string, @Headers("x-razorpay-event-id") eventId?: string) {
     if (!request.rawBody) throw new BadRequestException("Raw webhook body is unavailable");

@@ -2,8 +2,9 @@ import { MiddlewareConsumer, Module, NestModule } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { ScheduleModule } from "@nestjs/schedule";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import { ThrottlerModule } from "@nestjs/throttler";
 import { AccountGuard } from "./auth/account.guard";
+import { ProfileCompletionGuard } from "./auth/profile-completion.guard";
 import { Aal2Guard } from "./auth/aal2.guard";
 import { AuthGuard } from "./auth/auth.guard";
 import { ApiExceptionFilter } from "./common/api-exception.filter";
@@ -12,6 +13,8 @@ import { PrismaService } from "./common/prisma.service";
 import { RequestIdMiddleware } from "./common/request-id.middleware";
 import { SellerContextService } from "./common/seller-context.service";
 import { AuditService } from "./common/audit.service";
+import { AuthenticatedThrottlerGuard } from "./common/authenticated-throttler.guard";
+import { IpAbuseGuard } from "./common/ip-abuse.guard";
 import { HealthController } from "./health.controller";
 import { AmazonConnector } from "./marketplaces/amazon/amazon.connector";
 import { ConnectionsController } from "./marketplaces/connections.controller";
@@ -67,9 +70,11 @@ import { DashboardService } from "./dashboard/dashboard.service";
     SubscriptionService,
     DashboardService,
     { provide: APP_FILTER, useClass: ApiExceptionFilter },
-    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: IpAbuseGuard },
     { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: AuthenticatedThrottlerGuard },
     { provide: APP_GUARD, useClass: AccountGuard },
+    { provide: APP_GUARD, useClass: ProfileCompletionGuard },
     { provide: APP_GUARD, useClass: Aal2Guard },
     { provide: APP_GUARD, useClass: SubscriptionGuard }
   ]
