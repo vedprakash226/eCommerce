@@ -1,0 +1,8 @@
+import Link from "next/link";
+import { DateTime } from "../../../components/shared/Format";
+import { PageHeader } from "../../../components/shared/PageHeader";
+import { StatusBadge } from "../../../components/shared/StatusBadge";
+import { apiServerFetch } from "../../../lib/server-api";
+
+type ImportItem = { id: string; fileName: string; dataType: string; status: string; totalRows: number; processedRows: number; failedRows: number; createdAt: string; marketplace: { displayName: string } };
+export default async function ImportsPage() { const jobs = await apiServerFetch<ImportItem[]>("/imports"); return <><PageHeader title="Imports" description="Meesho and generic CSV import history with row-level failure counts." action={<Link className="button-primary" href="/imports/new">New import</Link>} /><section className="card overflow-hidden p-0"><div className="table-wrap p-2"><table><caption className="sr-only">CSV import history</caption><thead><tr><th scope="col">File</th><th scope="col">Marketplace</th><th scope="col">Type</th><th scope="col">Imported</th><th scope="col">Rows</th><th scope="col">Failures</th><th scope="col">Status</th></tr></thead><tbody>{jobs.map((job) => <tr key={job.id}><td><Link className="font-mono text-xs font-semibold text-[var(--primary-dark)] hover:underline" href={`/imports/${job.id}`}>{job.fileName}</Link></td><td>{job.marketplace.displayName}</td><td>{job.dataType.toLowerCase()}</td><td><DateTime value={job.createdAt} /></td><td>{job.processedRows}/{job.totalRows}</td><td>{job.failedRows}</td><td><StatusBadge value={job.status} /></td></tr>)}</tbody></table>{!jobs.length ? <p className="empty">No files have been imported.</p> : null}</div></section></>; }

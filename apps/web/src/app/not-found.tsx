@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function NotFound() { return <main className="flex min-h-screen items-center justify-center p-6"><section className="card max-w-md text-center"><p className="eyebrow">404</p><h1 className="text-2xl font-semibold">Page not found</h1><p className="mt-2 text-sm text-[var(--muted)]">The page may have moved or you may not have access.</p><Link className="button-primary mt-5 inline-flex" href="/dashboard">Go to dashboard</Link></section></main>; }

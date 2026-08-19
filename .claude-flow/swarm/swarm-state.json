@@ -1,0 +1,95 @@
+{
+  "swarms": {
+    "swarm-1787128393510-7snftm": {
+      "swarmId": "swarm-1787128393510-7snftm",
+      "topology": "hierarchical",
+      "maxAgents": 8,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 8,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-08-19T08:33:13.510Z",
+      "updatedAt": "2026-08-19T08:33:13.510Z"
+    },
+    "swarm-1787138462129-2o1jne": {
+      "swarmId": "swarm-1787138462129-2o1jne",
+      "topology": "hierarchical",
+      "maxAgents": 8,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 8,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-08-19T11:21:02.129Z",
+      "updatedAt": "2026-08-19T11:21:02.129Z"
+    },
+    "swarm-1787145223296-jrizf9": {
+      "swarmId": "swarm-1787145223296-jrizf9",
+      "topology": "hierarchical",
+      "maxAgents": 8,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 8,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-08-19T13:13:43.296Z",
+      "updatedAt": "2026-08-19T13:13:43.296Z"
+    },
+    "swarm-1787149817407-y7063h": {
+      "swarmId": "swarm-1787149817407-y7063h",
+      "topology": "hierarchical",
+      "maxAgents": 15,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 15,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-08-19T14:30:17.407Z",
+      "updatedAt": "2026-08-19T14:30:17.407Z"
+    },
+    "swarm-1787150748699-asjtfp": {
+      "swarmId": "swarm-1787150748699-asjtfp",
+      "topology": "hierarchical",
+      "maxAgents": 15,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 15,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-08-19T14:45:48.699Z",
+      "updatedAt": "2026-08-19T14:45:48.699Z"
+    }
+  },
+  "version": "3.0.0"
+}

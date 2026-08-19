@@ -1,0 +1,41 @@
+{
+  "name": "ecommerce-seller-saas",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Multi-marketplace seller management SaaS MVP",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors cyan,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:web": "npm run build --workspace @ecommerce/shared && npm run dev --workspace @ecommerce/web",
+    "dev:api": "npm run build --workspace @ecommerce/shared && npm run build --workspace @ecommerce/db && npm run dev --workspace @ecommerce/api",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run build --workspace @ecommerce/shared && npm run build --workspace @ecommerce/db && npm run typecheck --workspaces --if-present",
+    "test": "npm run build --workspace @ecommerce/shared && npm run build --workspace @ecommerce/db && npm run test --workspaces --if-present",
+    "db:generate": "prisma generate --schema packages/db/prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema packages/db/prisma/schema.prisma",
+    "db:migrate:deploy": "prisma migrate deploy --schema packages/db/prisma/schema.prisma",
+    "db:validate": "prisma validate --schema packages/db/prisma/schema.prisma",
+    "db:studio": "prisma studio --schema packages/db/prisma/schema.prisma",
+    "verify": "npm run db:validate && npm run lint && npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "concurrently": "^10.0.5",
+    "dotenv-cli": "^10.0.0",
+    "eslint": "^9.0.0",
+    "prisma": "6.12.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.0.0"
+  },
+  "engines": {
+    "node": ">=20.18.0",
+    "npm": ">=10.0.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.12.0"
+  }
+}

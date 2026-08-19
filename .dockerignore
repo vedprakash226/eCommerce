@@ -1,0 +1,16 @@
+node_modules
+**/node_modules
+.next
+**/.next
+dist
+**/dist
+coverage
+.git
+.env
+.env.*
+!.env.example
+.claude-flow
+.swarm
+*.db
+*.db-shm
+*.db-wal

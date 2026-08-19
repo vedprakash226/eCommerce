@@ -1,0 +1,590 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum MarketplaceCode {
+  AMAZON
+  FLIPKART
+  MEESHO
+  CSV
+}
+
+enum MarketplaceCapability {
+  ORDERS
+  RETURNS
+  SETTLEMENTS
+  PRODUCTS
+  INVENTORY
+}
+
+enum ConnectionStatus {
+  PENDING
+  CONNECTED
+  DISCONNECTED
+  REAUTH_REQUIRED
+  SYNC_FAILED
+}
+
+enum SyncDataType {
+  ORDERS
+  RETURNS
+  SETTLEMENTS
+}
+
+enum SyncStatus {
+  IDLE
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum SyncJobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+  UNKNOWN
+}
+
+enum ReturnStatus {
+  REQUESTED
+  APPROVED
+  IN_TRANSIT
+  RECEIVED
+  REFUNDED
+  REJECTED
+  UNKNOWN
+}
+
+enum ReturnType {
+  CUSTOMER_RETURN
+  RTO
+}
+
+enum ReconciliationStatus {
+  MATCHED
+  PENDING
+  MISMATCH
+  UNKNOWN
+}
+
+enum ImportStatus {
+  PROCESSING
+  COMPLETED
+  PARTIAL
+  FAILED
+}
+
+enum NotificationType {
+  ORDER_ATTENTION
+  SYNC_FAILURE
+  HIGH_RETURN_RATE
+  SETTLEMENT_MISMATCH
+  CONNECTION_EXPIRED
+  IMPORT_FAILURE
+}
+
+enum NotificationSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+enum SubscriptionPlan {
+  TRIAL
+  MONTHLY
+  ANNUAL
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELLED
+  EXPIRED
+}
+
+model User {
+  id              String         @id @default(uuid())
+  supabaseUserId  String         @unique @map("supabase_user_id")
+  email           String         @unique
+  status          UserStatus     @default(ACTIVE)
+  emailVerifiedAt DateTime?      @map("email_verified_at")
+  lastLoginAt     DateTime?      @map("last_login_at")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+  sellerProfile   SellerProfile?
+  auditLogs       AuditLog[]
+
+  @@index([email])
+  @@map("users")
+}
+
+model SellerProfile {
+  id                       String                  @id @default(uuid())
+  userId                   String                  @unique @map("user_id")
+  fullName                 String                  @map("full_name")
+  businessName             String                  @map("business_name")
+  phoneNumber              String?                 @map("phone_number")
+  timezone                 String                  @default("Asia/Kolkata")
+  currency                 String                  @default("INR") @db.VarChar(3)
+  notifySyncFailures       Boolean                 @default(true) @map("notify_sync_failures")
+  notifySettlementMismatch Boolean                 @default(true) @map("notify_settlement_mismatch")
+  notifyImportFailures     Boolean                 @default(true) @map("notify_import_failures")
+  createdAt                DateTime                @default(now()) @map("created_at")
+  updatedAt                DateTime                @updatedAt @map("updated_at")
+  user                     User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  connections              MarketplaceConnection[]
+  products                 Product[]
+  marketplaceProducts      MarketplaceProduct[]
+  productCosts             ProductCost[]
+  orders                   Order[]
+  returns                  Return[]
+  settlements              Settlement[]
+  importJobs               ImportJob[]
+  notifications            Notification[]
+  subscription             Subscription?
+  auditLogs                AuditLog[]
+  oauthStates              OAuthState[]
+
+  @@index([businessName])
+  @@map("seller_profiles")
+}
+
+model Marketplace {
+  id                  String                  @id @default(uuid())
+  code                MarketplaceCode         @unique
+  displayName         String                  @map("display_name")
+  capabilities        MarketplaceCapability[]
+  apiEnabled          Boolean                 @default(false) @map("api_enabled")
+  createdAt           DateTime                @default(now()) @map("created_at")
+  connections         MarketplaceConnection[]
+  marketplaceProducts MarketplaceProduct[]
+  productCosts        ProductCost[]
+  orders              Order[]
+  returns             Return[]
+  settlements         Settlement[]
+  importJobs          ImportJob[]
+
+  @@map("marketplaces")
+}
+
+model MarketplaceConnection {
+  id                   String                  @id @default(uuid())
+  sellerProfileId      String                  @map("seller_profile_id")
+  marketplaceId        String                  @map("marketplace_id")
+  externalSellerId     String?                 @map("external_seller_id")
+  displayName          String                  @map("display_name")
+  status               ConnectionStatus        @default(PENDING)
+  capabilities         MarketplaceCapability[]
+  lastHealthCheckAt    DateTime?               @map("last_health_check_at")
+  lastSuccessfulSyncAt DateTime?               @map("last_successful_sync_at")
+  lastErrorCode        String?                 @map("last_error_code")
+  lastErrorMessage     String?                 @map("last_error_message")
+  metadata             Json?
+  createdAt            DateTime                @default(now()) @map("created_at")
+  updatedAt            DateTime                @updatedAt @map("updated_at")
+  sellerProfile        SellerProfile           @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  marketplace          Marketplace             @relation(fields: [marketplaceId], references: [id], onDelete: Restrict)
+  credential           MarketplaceCredential?
+  syncStates           SyncState[]
+  syncJobs             SyncJob[]
+  marketplaceProducts  MarketplaceProduct[]
+  orders               Order[]
+  returns              Return[]
+  settlements          Settlement[]
+
+  @@unique([sellerProfileId, marketplaceId, externalSellerId])
+  @@index([sellerProfileId, status])
+  @@index([marketplaceId])
+  @@map("marketplace_connections")
+}
+
+model MarketplaceCredential {
+  id           String                @id @default(uuid())
+  connectionId String                @unique @map("connection_id")
+  ciphertext   String
+  iv           String
+  authTag      String                @map("auth_tag")
+  keyVersion   Int                   @default(1) @map("key_version")
+  expiresAt    DateTime?             @map("expires_at")
+  createdAt    DateTime              @default(now()) @map("created_at")
+  updatedAt    DateTime              @updatedAt @map("updated_at")
+  connection   MarketplaceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@map("marketplace_credentials")
+}
+
+model SyncState {
+  id                  String                @id @default(uuid())
+  connectionId        String                @map("connection_id")
+  dataType            SyncDataType          @map("data_type")
+  status              SyncStatus            @default(IDLE)
+  cursor              String?
+  lastStartedAt       DateTime?             @map("last_started_at")
+  lastSucceededAt     DateTime?             @map("last_succeeded_at")
+  lastFailedAt        DateTime?             @map("last_failed_at")
+  consecutiveFailures Int                   @default(0) @map("consecutive_failures")
+  retryAfter          DateTime?             @map("retry_after")
+  errorCode           String?               @map("error_code")
+  errorMessage        String?               @map("error_message")
+  connection          MarketplaceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@unique([connectionId, dataType])
+  @@index([status, retryAfter])
+  @@map("sync_states")
+}
+
+model SyncJob {
+  id           String                @id @default(uuid())
+  connectionId String                @map("connection_id")
+  dataType     SyncDataType          @map("data_type")
+  status       SyncJobStatus         @default(PENDING)
+  attempts     Int                   @default(0)
+  scheduledAt  DateTime              @default(now()) @map("scheduled_at")
+  lockedAt     DateTime?             @map("locked_at")
+  completedAt  DateTime?             @map("completed_at")
+  errorCode    String?               @map("error_code")
+  errorMessage String?               @map("error_message")
+  createdAt    DateTime              @default(now()) @map("created_at")
+  connection   MarketplaceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledAt])
+  @@index([connectionId, createdAt])
+  @@map("sync_jobs")
+}
+
+model Product {
+  id                  String               @id @default(uuid())
+  sellerProfileId     String               @map("seller_profile_id")
+  masterSku           String               @map("master_sku")
+  name                String
+  createdAt           DateTime             @default(now()) @map("created_at")
+  updatedAt           DateTime             @updatedAt @map("updated_at")
+  sellerProfile       SellerProfile        @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  marketplaceProducts MarketplaceProduct[]
+  productCosts        ProductCost[]
+  orderItems          OrderItem[]
+
+  @@unique([sellerProfileId, masterSku])
+  @@index([sellerProfileId, name])
+  @@map("products")
+}
+
+model MarketplaceProduct {
+  id                String                @id @default(uuid())
+  sellerProfileId   String                @map("seller_profile_id")
+  marketplaceId     String                @map("marketplace_id")
+  connectionId      String                @map("connection_id")
+  productId         String?               @map("product_id")
+  externalProductId String?               @map("external_product_id")
+  sku               String
+  title             String
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+  sellerProfile     SellerProfile         @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  marketplace       Marketplace           @relation(fields: [marketplaceId], references: [id], onDelete: Restrict)
+  connection        MarketplaceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  product           Product?              @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@unique([connectionId, sku])
+  @@index([sellerProfileId, marketplaceId, sku])
+  @@index([productId])
+  @@map("marketplace_products")
+}
+
+model ProductCost {
+  id              String        @id @default(uuid())
+  sellerProfileId String        @map("seller_profile_id")
+  productId       String        @map("product_id")
+  marketplaceId   String        @map("marketplace_id")
+  amount          Decimal       @db.Decimal(14, 2)
+  currency        String        @default("INR") @db.VarChar(3)
+  effectiveFrom   DateTime      @default(now()) @map("effective_from")
+  notes           String?
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  sellerProfile   SellerProfile @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  product         Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  marketplace     Marketplace   @relation(fields: [marketplaceId], references: [id], onDelete: Restrict)
+
+  @@unique([sellerProfileId, productId, marketplaceId])
+  @@index([sellerProfileId, marketplaceId])
+  @@map("product_costs")
+}
+
+model Order {
+  id                   String                @id @default(uuid())
+  sellerProfileId      String                @map("seller_profile_id")
+  marketplaceId        String                @map("marketplace_id")
+  connectionId         String                @map("connection_id")
+  externalOrderId      String                @map("external_order_id")
+  orderDate            DateTime              @map("order_date")
+  status               OrderStatus           @default(UNKNOWN)
+  currency             String                @default("INR") @db.VarChar(3)
+  revenue              Decimal               @default(0) @db.Decimal(14, 2)
+  marketplaceFees      Decimal               @default(0) @map("marketplace_fees") @db.Decimal(14, 2)
+  marketplaceFeesKnown Boolean               @default(false) @map("marketplace_fees_known")
+  refunds              Decimal               @default(0) @db.Decimal(14, 2)
+  refundsKnown         Boolean               @default(false) @map("refunds_known")
+  returnCosts          Decimal               @default(0) @map("return_costs") @db.Decimal(14, 2)
+  returnCostsKnown     Boolean               @default(false) @map("return_costs_known")
+  productCosts         Decimal               @default(0) @map("product_costs") @db.Decimal(14, 2)
+  estimatedProfit      Decimal               @default(0) @map("estimated_profit") @db.Decimal(14, 2)
+  profitIsEstimated    Boolean               @default(true) @map("profit_is_estimated")
+  settlementStatus     ReconciliationStatus  @default(UNKNOWN) @map("settlement_status")
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+  sellerProfile        SellerProfile         @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  marketplace          Marketplace           @relation(fields: [marketplaceId], references: [id], onDelete: Restrict)
+  connection           MarketplaceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  items                OrderItem[]
+  returns              Return[]
+  settlementLines      SettlementLine[]
+
+  @@unique([connectionId, externalOrderId])
+  @@index([sellerProfileId, orderDate(sort: Desc)])
+  @@index([sellerProfileId, marketplaceId, orderDate(sort: Desc)])
+  @@index([sellerProfileId, status, orderDate(sort: Desc)])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                String   @id @default(uuid())
+  orderId           String   @map("order_id")
+  productId         String?  @map("product_id")
+  externalItemId    String   @map("external_item_id")
+  sku               String
+  title             String
+  quantity          Int
+  unitPrice         Decimal  @map("unit_price") @db.Decimal(14, 2)
+  marketplaceFees   Decimal  @default(0) @map("marketplace_fees") @db.Decimal(14, 2)
+  refunds           Decimal  @default(0) @db.Decimal(14, 2)
+  returnCosts       Decimal  @default(0) @map("return_costs") @db.Decimal(14, 2)
+  productCost       Decimal? @map("product_cost") @db.Decimal(14, 2)
+  estimatedProfit   Decimal  @default(0) @map("estimated_profit") @db.Decimal(14, 2)
+  profitIsEstimated Boolean  @default(true) @map("profit_is_estimated")
+  order             Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product           Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  returns           Return[]
+
+  @@unique([orderId, externalItemId])
+  @@index([sku])
+  @@index([productId])
+  @@map("order_items")
+}
+
+model Return {
+  id               String                @id @default(uuid())
+  sellerProfileId  String                @map("seller_profile_id")
+  marketplaceId    String                @map("marketplace_id")
+  connectionId     String                @map("connection_id")
+  orderId          String                @map("order_id")
+  orderItemId      String?               @map("order_item_id")
+  externalReturnId String                @map("external_return_id")
+  returnDate       DateTime              @map("return_date")
+  status           ReturnStatus          @default(UNKNOWN)
+  type             ReturnType            @default(CUSTOMER_RETURN)
+  reason           String?
+  quantity         Int                   @default(1)
+  refundAmount     Decimal               @default(0) @map("refund_amount") @db.Decimal(14, 2)
+  estimatedLoss    Decimal               @default(0) @map("estimated_loss") @db.Decimal(14, 2)
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+  sellerProfile    SellerProfile         @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  marketplace      Marketplace           @relation(fields: [marketplaceId], references: [id], onDelete: Restrict)
+  connection       MarketplaceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  order            Order                 @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItem        OrderItem?            @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+
+  @@unique([connectionId, externalReturnId])
+  @@index([sellerProfileId, returnDate(sort: Desc)])
+  @@index([sellerProfileId, marketplaceId, returnDate(sort: Desc)])
+  @@map("returns")
+}
+
+model Settlement {
+  id                   String                @id @default(uuid())
+  sellerProfileId      String                @map("seller_profile_id")
+  marketplaceId        String                @map("marketplace_id")
+  connectionId         String                @map("connection_id")
+  externalSettlementId String                @map("external_settlement_id")
+  settlementDate       DateTime              @map("settlement_date")
+  periodStart          DateTime?             @map("period_start")
+  periodEnd            DateTime?             @map("period_end")
+  currency             String                @default("INR") @db.VarChar(3)
+  expectedAmount       Decimal               @map("expected_amount") @db.Decimal(14, 2)
+  receivedAmount       Decimal?              @map("received_amount") @db.Decimal(14, 2)
+  fees                 Decimal               @default(0) @db.Decimal(14, 2)
+  difference           Decimal               @default(0) @db.Decimal(14, 2)
+  status               ReconciliationStatus  @default(UNKNOWN)
+  createdAt            DateTime              @default(now()) @map("created_at")
+  updatedAt            DateTime              @updatedAt @map("updated_at")
+  sellerProfile        SellerProfile         @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  marketplace          Marketplace           @relation(fields: [marketplaceId], references: [id], onDelete: Restrict)
+  connection           MarketplaceConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  lines                SettlementLine[]
+
+  @@unique([connectionId, externalSettlementId])
+  @@index([sellerProfileId, settlementDate(sort: Desc)])
+  @@index([sellerProfileId, marketplaceId, settlementDate(sort: Desc)])
+  @@index([sellerProfileId, status])
+  @@map("settlements")
+}
+
+model SettlementLine {
+  id             String     @id @default(uuid())
+  settlementId   String     @map("settlement_id")
+  orderId        String?    @map("order_id")
+  externalLineId String     @map("external_line_id")
+  type           String
+  description    String?
+  amount         Decimal    @db.Decimal(14, 2)
+  settlement     Settlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  order          Order?     @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@unique([settlementId, externalLineId])
+  @@index([orderId])
+  @@map("settlement_lines")
+}
+
+model ImportJob {
+  id              String           @id @default(uuid())
+  sellerProfileId String           @map("seller_profile_id")
+  marketplaceId   String           @map("marketplace_id")
+  dataType        SyncDataType     @map("data_type")
+  fileName        String           @map("file_name")
+  fileHash        String           @map("file_hash")
+  status          ImportStatus
+  totalRows       Int              @default(0) @map("total_rows")
+  processedRows   Int              @default(0) @map("processed_rows")
+  failedRows      Int              @default(0) @map("failed_rows")
+  mapping         Json?
+  errorSummary    String?          @map("error_summary")
+  completedAt     DateTime?        @map("completed_at")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  sellerProfile   SellerProfile    @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+  marketplace     Marketplace      @relation(fields: [marketplaceId], references: [id], onDelete: Restrict)
+  errors          ImportRowError[]
+
+  @@unique([sellerProfileId, marketplaceId, dataType, fileHash], map: "import_jobs_import_identity_key")
+  @@index([sellerProfileId, createdAt(sort: Desc)])
+  @@index([status, createdAt])
+  @@map("import_jobs")
+}
+
+model ImportRowError {
+  id          String    @id @default(uuid())
+  importJobId String    @map("import_job_id")
+  rowNumber   Int       @map("row_number")
+  code        String
+  message     String
+  importJob   ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
+
+  @@index([importJobId, rowNumber])
+  @@map("import_row_errors")
+}
+
+model Notification {
+  id              String               @id @default(uuid())
+  sellerProfileId String               @map("seller_profile_id")
+  type            NotificationType
+  severity        NotificationSeverity @default(WARNING)
+  title           String
+  message         String
+  href            String?
+  sourceEntityId  String?              @map("source_entity_id")
+  dedupeKey       String               @map("dedupe_key")
+  readAt          DateTime?            @map("read_at")
+  createdAt       DateTime             @default(now()) @map("created_at")
+  sellerProfile   SellerProfile        @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+
+  @@unique([sellerProfileId, dedupeKey])
+  @@index([sellerProfileId, readAt, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model Subscription {
+  id                     String             @id @default(uuid())
+  sellerProfileId        String             @unique @map("seller_profile_id")
+  plan                   SubscriptionPlan   @default(TRIAL)
+  status                 SubscriptionStatus @default(TRIALING)
+  provider               String?            @db.VarChar(32)
+  externalSubscriptionId String?            @unique @map("external_subscription_id")
+  trialEndsAt            DateTime?          @map("trial_ends_at")
+  currentPeriodStart     DateTime?          @map("current_period_start")
+  currentPeriodEnd       DateTime?          @map("current_period_end")
+  cancelAtPeriodEnd      Boolean            @default(false) @map("cancel_at_period_end")
+  cancelledAt            DateTime?          @map("cancelled_at")
+  providerUpdatedAt      DateTime?          @map("provider_updated_at")
+  createdAt              DateTime           @default(now()) @map("created_at")
+  updatedAt              DateTime           @updatedAt @map("updated_at")
+  sellerProfile          SellerProfile      @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+
+  @@index([status, trialEndsAt])
+  @@map("subscriptions")
+}
+
+model BillingWebhookEvent {
+  id              String   @id @default(uuid())
+  providerEventId String   @unique @map("provider_event_id")
+  eventType       String   @map("event_type")
+  payloadHash     String   @map("payload_hash")
+  processedAt     DateTime @default(now()) @map("processed_at")
+
+  @@index([eventType, processedAt])
+  @@map("billing_webhook_events")
+}
+
+model AuditLog {
+  id              String         @id @default(uuid())
+  sellerProfileId String?        @map("seller_profile_id")
+  userId          String?        @map("user_id")
+  action          String
+  entityType      String         @map("entity_type")
+  entityId        String?        @map("entity_id")
+  requestId       String?        @map("request_id")
+  metadata        Json?
+  createdAt       DateTime       @default(now()) @map("created_at")
+  sellerProfile   SellerProfile? @relation(fields: [sellerProfileId], references: [id], onDelete: SetNull)
+  user            User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([sellerProfileId, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}
+
+model OAuthState {
+  id              String          @id @default(uuid())
+  sellerProfileId String          @map("seller_profile_id")
+  provider        MarketplaceCode
+  tokenHash       String          @unique @map("token_hash")
+  redirectTo      String          @default("/settings/marketplaces") @map("redirect_to")
+  expiresAt       DateTime        @map("expires_at")
+  consumedAt      DateTime?       @map("consumed_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  sellerProfile   SellerProfile   @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
+
+  @@index([provider, expiresAt])
+  @@map("oauth_states")
+}

@@ -1,0 +1,53 @@
+{
+  "entries": {
+    "routing-decision:task_1787142885489_jg4dc6": {
+      "key": "routing-decision:task_1787142885489_jg4dc6",
+      "value": "{\"task\":\"Implement and verify eCommerce seller SaaS MVP phases 0 through 11\",\"agent\":\"root\",\"success\":true,\"quality\":0.97,\"keywords\":[\"implement\",\"verify\",\"ecommerce\",\"seller\",\"saas\",\"mvp\",\"phases\"]}",
+      "namespace": "patterns",
+      "createdAt": "2026-08-19T12:34:45.821Z",
+      "metadata": {
+        "type": "routing-decision",
+        "confidence": 0.97,
+        "agent": "root",
+        "success": true
+      }
+    },
+    "routing-decision:task-mt044gnz": {
+      "key": "routing-decision:task-mt044gnz",
+      "value": "{\"task\":\"Apply Marketplace Nexus Stitch design to the existing frontend without changing functionality\",\"agent\":\"coder\",\"success\":true,\"quality\":0.95,\"keywords\":[\"apply\",\"marketplace\",\"nexus\",\"stitch\",\"design\",\"existing\",\"frontend\",\"without\",\"changing\",\"functionality\"]}",
+      "namespace": "patterns",
+      "createdAt": "2026-08-19T13:36:30.861Z",
+      "metadata": {
+        "type": "routing-decision",
+        "confidence": 0.95,
+        "agent": "coder",
+        "success": true
+      }
+    },
+    "routing-decision:task-mt06uwnx": {
+      "key": "routing-decision:task-mt06uwnx",
+      "value": "{\"task\":\"Fix Supabase signup account creation failure\",\"agent\":\"coder\",\"success\":true,\"quality\":1,\"keywords\":[\"fix\",\"supabase\",\"signup\",\"account\",\"creation\",\"failure\"]}",
+      "namespace": "patterns",
+      "createdAt": "2026-08-19T14:40:31.063Z",
+      "metadata": {
+        "type": "routing-decision",
+        "confidence": 1,
+        "agent": "coder",
+        "success": true
+      }
+    },
+    "routing-decision:task-mt07ev3t": {
+      "key": "routing-decision:task-mt07ev3t",
+      "value": "{\"task\":\"Clarify Supabase signup email rate-limit recovery\",\"agent\":\"coder\",\"success\":true,\"quality\":1,\"keywords\":[\"clarify\",\"supabase\",\"signup\",\"email\",\"rate-limit\",\"recovery\"]}",
+      "namespace": "patterns",
+      "createdAt": "2026-08-19T14:46:16.394Z",
+      "metadata": {
+        "type": "routing-decision",
+        "confidence": 1,
+        "agent": "coder",
+        "success": true
+      }
+    }
+  },
+  "version": "3.0.0"
+}
