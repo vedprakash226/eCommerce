@@ -20,7 +20,7 @@ export function SubscriptionManager({ subscription }: Readonly<{ subscription: S
     <section className="grid gap-5 md:grid-cols-2"><Plan name="Monthly" price={subscription.planCatalog?.monthly ?? null} description="Flexible monthly billing for your seller workspace." onChoose={() => void choose("MONTHLY")} busy={busy} /><Plan name="Annual" price={subscription.planCatalog?.annual ?? null} description="Keep billing simple with one annual renewal." onChoose={() => void choose("ANNUAL")} busy={busy} /></section>
     {message ? <p aria-live="polite" className="notice">{message}</p> : null}
     {subscription.status === "ACTIVE" && !subscription.cancelAtPeriodEnd ? <button className="button-danger" disabled={busy} onClick={() => void cancel()}>Cancel at period end</button> : null}
-    <p className="flex items-start gap-2 text-xs leading-5 text-[var(--muted)]"><Icon className="mt-0.5 shrink-0" name="lock" size={14} />Razorpay is used only for the Nexus SaaS subscription. Marketplace settlement analytics never enter this billing flow. Two-factor verification is required.</p>
+    <p className="flex items-start gap-2 text-xs leading-5 text-[var(--muted)]"><Icon className="mt-0.5 shrink-0" name="lock" size={14} />Razorpay is used only for the Nexus SaaS subscription. Marketplace settlement analytics never enter this billing flow. Enabled two-factor authentication also protects billing actions.</p>
   </div>;
 }
 

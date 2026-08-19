@@ -1,17 +1,49 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "../../lib/supabase/browser";
 
 type FactorSummary = {
   id: string;
   friendly_name?: string;
+  factor_type: string;
   status: string;
 };
 
-export function MfaSettings({ setupRequired = false }: Readonly<{ setupRequired?: boolean }>) {
+const AUTHENTICATOR_NAME = "Nexus authenticator";
+
+function verifiedTotpFactors(allFactors: readonly FactorSummary[]) {
+  return allFactors.filter(
+    (factor) => factor.factor_type === "totp" && factor.status === "verified"
+  );
+}
+
+function enrollmentPlan(allFactors: readonly FactorSummary[]) {
+  const totpFactors = allFactors.filter((factor) => factor.factor_type === "totp");
+  const verifiedNames = new Set(
+    totpFactors
+      .filter((factor) => factor.status === "verified")
+      .map((factor) => factor.friendly_name?.trim())
+      .filter((name): name is string => Boolean(name))
+  );
+
+  let friendlyName = AUTHENTICATOR_NAME;
+  let suffix = 2;
+  while (verifiedNames.has(friendlyName)) {
+    friendlyName = `${AUTHENTICATOR_NAME} ${suffix}`;
+    suffix += 1;
+  }
+
+  const staleFactor = totpFactors.find(
+    (factor) =>
+      factor.status === "unverified" && factor.friendly_name?.trim() === friendlyName
+  );
+
+  return { friendlyName, staleFactorId: staleFactor?.id ?? null };
+}
+
+export function MfaSettings() {
   const router = useRouter();
   const [factors, setFactors] = useState<FactorSummary[]>([]);
   const [factorId, setFactorId] = useState<string | null>(null);
@@ -20,45 +52,82 @@ export function MfaSettings({ setupRequired = false }: Readonly<{ setupRequired?
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
+  const [hasIncompleteSetup, setHasIncompleteSetup] = useState(false);
+
+  function updateFactorState(allFactors: readonly FactorSummary[]) {
+    setFactors(verifiedTotpFactors(allFactors));
+    setHasIncompleteSetup(Boolean(enrollmentPlan(allFactors).staleFactorId));
+  }
 
   async function loadFactors() {
     const supabase = createSupabaseBrowserClient();
     const { data, error } = await supabase.auth.mfa.listFactors();
 
-    if (error) {
-      setMessage(error.message);
+    if (error || !data) {
+      setMessage("Authenticator factors could not be loaded.");
       return;
     }
 
-    setFactors(
-      data.totp.map((factor) => ({
-        id: factor.id,
-        friendly_name: factor.friendly_name ?? undefined,
-        status: factor.status
-      }))
-    );
+    updateFactorState(data.all);
   }
 
   async function enroll() {
     setIsWorking(true);
     setMessage(null);
+    setFactorId(null);
+    setQrCode(null);
+    setSecret(null);
+    setCode("");
 
-    const supabase = createSupabaseBrowserClient();
-    const { data, error } = await supabase.auth.mfa.enroll({
-      factorType: "totp",
-      friendlyName: "Nexus authenticator"
-    });
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const listed = await supabase.auth.mfa.listFactors();
 
-    setIsWorking(false);
+      if (listed.error || !listed.data) {
+        setMessage("Authenticator factors could not be checked. Please try again.");
+        return;
+      }
 
-    if (error) {
-      setMessage(error.message);
-      return;
+      updateFactorState(listed.data.all);
+      const plan = enrollmentPlan(listed.data.all);
+
+      if (plan.staleFactorId) {
+        const removed = await supabase.auth.mfa.unenroll({ factorId: plan.staleFactorId });
+        if (removed.error) {
+          setMessage(
+            "The previous authenticator setup could not be cleared. Try removing it and starting again."
+          );
+          return;
+        }
+        setHasIncompleteSetup(false);
+      }
+
+      const { data, error } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName: plan.friendlyName
+      });
+
+      if (error || !data) {
+        setMessage("Authenticator setup could not be started. Please try again.");
+        return;
+      }
+
+      setFactorId(data.id);
+      setQrCode(
+        data.totp.qr_code.startsWith("data:image/svg+xml;")
+          ? data.totp.qr_code
+          : null
+      );
+      setSecret(data.totp.secret);
+      setHasIncompleteSetup(true);
+      if (!data.totp.qr_code.startsWith("data:image/svg+xml;")) {
+        setMessage("The QR code could not be displayed. Use the manual setup key instead.");
+      }
+    } catch {
+      setMessage("Authenticator setup could not be started. Please try again.");
+    } finally {
+      setIsWorking(false);
     }
-
-    setFactorId(data.id);
-    setQrCode(data.totp.qr_code);
-    setSecret(data.totp.secret);
   }
 
   async function verify() {
@@ -97,11 +166,6 @@ export function MfaSettings({ setupRequired = false }: Readonly<{ setupRequired?
     setFactorId(null);
     setQrCode(null);
     setSecret(null);
-    if (setupRequired) {
-      router.replace("/dashboard");
-      router.refresh();
-      return;
-    }
     await loadFactors();
     router.refresh();
   }
@@ -125,13 +189,7 @@ export function MfaSettings({ setupRequired = false }: Readonly<{ setupRequired?
         return;
       }
 
-      setFactors(
-        data.totp.map((factor) => ({
-          id: factor.id,
-          friendly_name: factor.friendly_name ?? undefined,
-          status: factor.status
-        }))
-      );
+      updateFactorState(data.all);
     });
 
     return () => {
@@ -158,9 +216,13 @@ export function MfaSettings({ setupRequired = false }: Readonly<{ setupRequired?
           <p className="text-sm text-[var(--muted)]">No verified authenticator factors yet.</p>
         )}
       </div>
-      {qrCode ? (
+      {factorId ? (
         <div className="mt-5 space-y-4">
-          <Image alt="Authenticator QR code" className="h-48 w-48 rounded-lg border border-[var(--surface-high)] bg-white p-2" height={192} src={qrCode} unoptimized width={192} />
+          {qrCode ? (
+            // Supabase returns an ephemeral SVG data URI; Next Image cannot optimize it.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img alt="Authenticator QR code" className="h-48 w-48 rounded-lg border border-[var(--surface-high)] bg-white p-2" height={192} src={qrCode} width={192} />
+          ) : null}
           {secret ? <p className="max-w-md break-all text-sm text-[var(--muted)]">Manual setup key: <code className="font-mono text-xs text-[var(--foreground)]">{secret}</code></p> : null}
           <label className="label">
             Verification code
@@ -190,7 +252,13 @@ export function MfaSettings({ setupRequired = false }: Readonly<{ setupRequired?
           onClick={() => void enroll()}
           type="button"
         >
-          {isWorking ? "Starting..." : "Set up authenticator"}
+          {isWorking
+            ? "Starting..."
+            : hasIncompleteSetup
+              ? "Restart authenticator setup"
+              : factors.length > 0
+                ? "Add another authenticator"
+                : "Set up authenticator"}
         </button>
       )}
       {message ? <p aria-live="polite" className="notice mt-4">{message}</p> : null}

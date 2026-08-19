@@ -23,11 +23,11 @@ describe("ProfileForm", () => {
     vi.mocked(saveProfile).mockResolvedValue({ ok: true, data: {} });
   });
 
-  it("advances first-time onboarding to MFA setup after a successful save", async () => {
+  it("advances first-time onboarding to the dashboard after a successful save", async () => {
     render(<ProfileForm initialProfile={null} />);
     completeForm();
 
-    await waitFor(() => expect(replace).toHaveBeenCalledWith("/settings/security?setup=required"));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/dashboard"));
     expect(refresh).toHaveBeenCalled();
   });
 

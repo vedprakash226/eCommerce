@@ -7,6 +7,7 @@ import { AccountGuard } from "./auth/account.guard";
 import { ProfileCompletionGuard } from "./auth/profile-completion.guard";
 import { Aal2Guard } from "./auth/aal2.guard";
 import { AuthGuard } from "./auth/auth.guard";
+import { MfaPolicyService } from "./auth/mfa-policy.service";
 import { ApiExceptionFilter } from "./common/api-exception.filter";
 import { validateEnv } from "./common/env";
 import { PrismaService } from "./common/prisma.service";
@@ -56,6 +57,7 @@ import { DashboardService } from "./dashboard/dashboard.service";
     PrismaService,
     SellerContextService,
     AuditService,
+    MfaPolicyService,
     ProfileService,
     AmazonConnector,
     CredentialVaultService,

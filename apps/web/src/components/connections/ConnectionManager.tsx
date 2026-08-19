@@ -22,7 +22,7 @@ export function ConnectionManager({ connections }: Readonly<{ connections: Conne
       <ConnectCard code="M" title="Meesho" description="Connect a report-import source while official API access is unavailable." action={<button className="button-secondary w-full" disabled={Boolean(busy)} onClick={() => void importSource("MEESHO")}>{busy === "MEESHO" ? "Enabling…" : "Enable imports"}</button>} />
       <ConnectCard code="CSV" title="Generic CSV" description="Use the documented CSV templates for another marketplace." action={<button className="button-secondary w-full" disabled={Boolean(busy)} onClick={() => void importSource("CSV")}>{busy === "CSV" ? "Enabling…" : "Enable CSV imports"}</button>} />
     </section>
-    <p className="flex items-center gap-2 text-xs text-[var(--muted)]"><Icon name="shield" size={15} />Two-factor verification is required for marketplace data and credential actions.</p>
+    <p className="flex items-center gap-2 text-xs text-[var(--muted)]"><Icon name="shield" size={15} />Two-factor authentication is optional and adds protection to marketplace credential actions when enabled.</p>
     {message ? <p aria-live="polite" className="notice" role="status">{message}</p> : null}
     <section className="card p-0">
       <div className="border-b border-[var(--surface-high)] bg-[var(--surface-low)] px-5 py-4 sm:px-6"><h2 className="section-title">Connection health</h2><p className="mt-1 text-xs text-[var(--muted)]">Manage connected APIs and report sources</p></div>

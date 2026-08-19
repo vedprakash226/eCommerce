@@ -17,12 +17,12 @@ describe("onboarding navigation", () => {
     expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/settings/profile");
   });
 
-  it("unlocks Profile and Security during MFA enrollment", () => {
-    render(<WorkspaceAccessProvider stage="mfa-enrollment-required"><SettingsNavigation /></WorkspaceAccessProvider>);
+  it("unlocks all settings after profile completion without MFA", () => {
+    render(<WorkspaceAccessProvider stage="ready"><SettingsNavigation /></WorkspaceAccessProvider>);
 
     expect(screen.getByRole("link", { name: "Profile" })).toHaveAttribute("href", "/settings/profile");
     expect(screen.getByRole("link", { name: "Security" })).toHaveAttribute("href", "/settings/security");
-    expect(screen.getByRole("link", { name: /^Connections/ })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("link", { name: "Connections" })).toHaveAttribute("href", "/settings/connections");
   });
 
   it("restores operational links when onboarding is complete", () => {

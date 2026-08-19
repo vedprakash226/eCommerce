@@ -5,6 +5,7 @@ const base = {
   NODE_ENV: "test",
   DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/app",
   SUPABASE_URL: "https://example.supabase.co",
+  SUPABASE_ANON_KEY: "test-anon-key",
   MARKETPLACE_CREDENTIAL_ENCRYPTION_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
 };
 
@@ -15,6 +16,11 @@ describe("validateEnv", () => {
 
   it("rejects an invalid encryption key", () => {
     expect(() => validateEnv({ ...base, MARKETPLACE_CREDENTIAL_ENCRYPTION_KEY: "not-a-key" })).toThrow(/32-byte key/i);
+  });
+
+  it("requires the Supabase anonymous key for conditional MFA checks", () => {
+    const { SUPABASE_ANON_KEY: _missing, ...withoutAnonKey } = base;
+    expect(() => validateEnv(withoutAnonKey)).toThrow(/SUPABASE_ANON_KEY/i);
   });
 
   it("rejects partially configured providers", () => {

@@ -29,7 +29,7 @@ export function LoginForm() {
         ? "/dashboard"
         : data?.nextLevel === "aal2"
           ? "/mfa/verify"
-          : "/settings/security?setup=required";
+          : "/dashboard";
       router.replace(destination);
       router.refresh();
     } catch {

@@ -11,5 +11,6 @@ export type AuthenticatedUser = {
 
 export type AuthenticatedRequest = Request & {
   user?: AuthenticatedUser;
+  accessToken?: string;
   requestId?: string;
 };

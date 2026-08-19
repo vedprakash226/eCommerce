@@ -33,6 +33,12 @@ export class AuthGuard implements CanActivate {
 
     try {
       request.user = this.toAuthenticatedUser(await this.verify(token));
+      Object.defineProperty(request, "accessToken", {
+        configurable: false,
+        enumerable: false,
+        value: token,
+        writable: false
+      });
       return true;
     } catch (error) {
       if (error instanceof UnauthorizedException) throw error;

@@ -11,6 +11,7 @@ const envSchema = z.object({
   WEB_ORIGIN: z.string().min(1).default("http://localhost:3000"),
   DATABASE_URL: z.string().min(1),
   SUPABASE_URL: z.string().url(),
+  SUPABASE_ANON_KEY: z.string().min(1),
   SUPABASE_JWT_SECRET: z.string().min(16).optional(),
   MARKETPLACE_CREDENTIAL_ENCRYPTION_KEY: encryptionKey,
   AMAZON_LWA_CLIENT_ID: z.string().optional(),

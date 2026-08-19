@@ -73,15 +73,15 @@ Default URLs:
 2. Verify the email through Supabase.
 3. Log in at `/login`.
 4. Complete the seller profile at `/settings/profile`. Other workspace tabs remain disabled until this step is complete.
-5. Set up and verify TOTP 2FA at `/settings/security`; commerce APIs require AAL2.
-6. Continue to `/dashboard`, then connect Amazon or enable a CSV import source.
+5. Continue to `/dashboard`, then connect Amazon or enable a CSV import source.
+6. Optionally enable TOTP 2FA at `/settings/security`. Accounts with a verified factor are challenged during future sessions; accounts without one continue at AAL1.
 
 ## Manual MVP Smoke Test
 
 1. Sign up with a new email. With confirmation enabled, open the verification link and log in; with confirmation disabled, signup should immediately open `/settings/profile`.
 2. Before saving the profile, open `/dashboard`, `/orders`, or `/settings/connections` directly. Each URL must return to `/settings/profile`, and every workspace navigation item except Profile and Log out must be disabled.
-3. Save a full name and business/store name. The app must advance to `/settings/security`; Profile and Security are now available, while commerce tabs remain disabled.
-4. Enroll a TOTP authenticator, scan the QR code, and verify a current six-digit code. The app must open `/dashboard` and all workspace tabs must become usable. On a later AAL1 login, it must challenge at `/mfa/verify` before opening commerce pages.
+3. Save a full name and business/store name. The app must advance to `/dashboard`, and all workspace navigation items must become available without requiring 2FA.
+4. Optionally open `/settings/security`, enroll a TOTP authenticator, scan the QR code, and verify a current six-digit code. On a later AAL1 login, an account with this verified factor must challenge at `/mfa/verify`; an account without a verified factor must continue directly to `/dashboard`.
 5. Create a CSV source, preview a small import, and confirm it. The API returns a queued import and the detail page refreshes until it becomes `COMPLETED`, `PARTIAL`, or `FAILED`.
 6. Check direct URLs and both desktop/mobile navigation for Dashboard, Orders, Returns, Settlements, Products, Imports, Connections, Subscription, Notifications, Security, and Profile.
 

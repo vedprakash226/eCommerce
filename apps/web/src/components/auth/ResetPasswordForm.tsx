@@ -28,7 +28,7 @@ export function ResetPasswordForm() {
       const { error } = await supabase.auth.updateUser({ password });
       if (error) { setMessage("The password could not be updated. Request a new reset link."); return; }
       const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      router.replace(data?.currentLevel === "aal2" ? "/dashboard" : data?.nextLevel === "aal2" ? "/mfa/verify" : "/settings/security?setup=required");
+      router.replace(data?.currentLevel === "aal2" ? "/dashboard" : data?.nextLevel === "aal2" ? "/mfa/verify" : "/dashboard");
       router.refresh();
     } catch {
       setMessage("The password could not be updated. Request a new reset link.");

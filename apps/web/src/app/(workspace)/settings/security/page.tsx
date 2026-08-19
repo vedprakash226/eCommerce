@@ -1,3 +1,3 @@
 import { MfaSettings } from "../../../../components/security/MfaSettings";
 import { PageHeader } from "../../../../components/shared/PageHeader";
-export default async function SecuritySettingsPage({ searchParams }: { searchParams: Promise<{ setup?: string }> }) { const setupRequired = (await searchParams).setup === "required"; return <><PageHeader eyebrow={setupRequired ? "Step 2 of 2" : "Settings"} title="Account security" description={setupRequired ? "Set up an authenticator to unlock operational workspace areas." : "Add or remove authenticator apps. Verified factors are challenged during every new login."} /><MfaSettings setupRequired={setupRequired} /></>; }
+export default function SecuritySettingsPage() { return <><PageHeader eyebrow="Settings" title="Account security" description="Two-factor authentication is optional. If you enable it, your authenticator will be required during future logins." /><MfaSettings /></>; }

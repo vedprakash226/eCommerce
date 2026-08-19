@@ -25,7 +25,7 @@ export function ProfileForm({ initialProfile }: Readonly<{ initialProfile: Profi
     setBusy(false);
     if (!result.ok) { setMessageKind("error"); setMessage(result.error); return; }
     if (!initialProfile) {
-      router.replace("/settings/security?setup=required");
+      router.replace("/dashboard");
       router.refresh();
       return;
     }
