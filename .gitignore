@@ -16,6 +16,8 @@ ruvector.db-shm
 ruvector.db-wal
 agentdb.rvf
 agentdb.rvf.lock
+.claude/
+.claude-flow/
 
 # Dependencies and build output
 .DS_Store
@@ -31,3 +33,7 @@ playwright-report/
 # Codex local configuration
 .codex/
 # Environment variables
+
+.agents/
+kickbacks-v2.vsix
+CLAUDE.md
