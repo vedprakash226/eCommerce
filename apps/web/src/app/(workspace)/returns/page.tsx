@@ -23,7 +23,7 @@ export default async function ReturnsPage({ searchParams }: { searchParams: Prom
         <Metric label="Estimated loss" value={<Money amount={data.summary.estimatedLoss} currency={data.summary.currency} />} />
       </section>
       <form className="filter-bar mt-5">
-        <label>Marketplace<select className="input" defaultValue={query.marketplace ?? ""} name="marketplace"><option value="">All</option><option value="AMAZON">Amazon</option><option value="MEESHO">Meesho</option><option value="CSV">CSV</option></select></label>
+        <label>Marketplace<select className="input" defaultValue={query.marketplace ?? ""} name="marketplace"><option value="">All</option><option value="FLIPKART">Flipkart</option><option value="MEESHO">Meesho</option></select></label>
         <label>Status<select className="input" defaultValue={query.status ?? ""} name="status"><option value="">All</option>{["REQUESTED", "APPROVED", "IN_TRANSIT", "RECEIVED", "REFUNDED", "REJECTED", "UNKNOWN"].map((value) => <option key={value}>{value}</option>)}</select></label>
         <button className="button-secondary self-end">Apply</button>
       </form>

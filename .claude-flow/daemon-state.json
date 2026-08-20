@@ -1,6 +1,6 @@
 {
   "running": true,
-  "startedAt": "2026-08-19T15:50:10.898Z",
+  "startedAt": "2026-08-20T08:53:30.641Z",
   "workers": {
     "map": {
       "runCount": 3,
@@ -9,7 +9,7 @@
       "averageDurationMs": 15.333333333333334,
       "lastRun": "2026-08-19T16:24:11.114Z",
       "lastStartedAt": "2026-08-19T16:24:11.096Z",
-      "nextRun": "2026-08-19T16:35:10.930Z",
+      "nextRun": "2026-08-20T08:53:30.641Z",
       "isRunning": false
     },
     "audit": {
@@ -19,7 +19,7 @@
       "averageDurationMs": 14.5,
       "lastRun": "2026-08-19T16:24:11.139Z",
       "lastStartedAt": "2026-08-19T16:24:11.122Z",
-      "nextRun": "2026-08-19T16:32:10.980Z",
+      "nextRun": "2026-08-20T08:55:30.642Z",
       "isRunning": false
     },
     "optimize": {
@@ -29,7 +29,7 @@
       "averageDurationMs": 35,
       "lastRun": "2026-08-19T16:24:11.053Z",
       "lastStartedAt": "2026-08-19T16:24:11.013Z",
-      "nextRun": "2026-08-19T16:39:11.064Z",
+      "nextRun": "2026-08-20T08:57:30.642Z",
       "isRunning": false
     },
     "consolidate": {
@@ -39,7 +39,7 @@
       "averageDurationMs": 79,
       "lastRun": "2026-08-19T16:26:10.964Z",
       "lastStartedAt": "2026-08-19T16:26:10.929Z",
-      "nextRun": "2026-08-19T16:26:10.921Z",
+      "nextRun": "2026-08-20T08:59:30.642Z",
       "isRunning": false
     },
     "testgaps": {
@@ -49,7 +49,7 @@
       "averageDurationMs": 20,
       "lastRun": "2026-08-19T16:24:11.106Z",
       "lastStartedAt": "2026-08-19T16:24:11.085Z",
-      "nextRun": "2026-08-19T16:38:10.956Z",
+      "nextRun": "2026-08-20T09:01:30.642Z",
       "isRunning": false
     },
     "backup": {
@@ -59,7 +59,7 @@
       "averageDurationMs": 87,
       "lastRun": "2026-08-19T16:10:11.258Z",
       "lastStartedAt": "2026-08-19T16:10:11.171Z",
-      "nextRun": "2026-08-20T16:00:10.913Z",
+      "nextRun": "2026-08-20T16:10:11.258Z",
       "isRunning": false
     },
     "harness": {
@@ -69,7 +69,7 @@
       "averageDurationMs": 47,
       "lastRun": "2026-08-19T16:10:11.225Z",
       "lastStartedAt": "2026-08-19T16:10:11.178Z",
-      "nextRun": "2026-08-19T22:02:10.924Z",
+      "nextRun": "2026-08-20T09:05:30.642Z",
       "isRunning": false
     },
     "predict": {
@@ -175,5 +175,5 @@
       }
     ]
   },
-  "savedAt": "2026-08-19T16:26:10.964Z"
+  "savedAt": "2026-08-20T08:53:30.642Z"
 }

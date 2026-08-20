@@ -13,10 +13,8 @@ enum UserStatus {
 }
 
 enum MarketplaceCode {
-  AMAZON
   FLIPKART
   MEESHO
-  CSV
 }
 
 enum MarketplaceCapability {
@@ -87,20 +85,12 @@ enum ReconciliationStatus {
   UNKNOWN
 }
 
-enum ImportStatus {
-  PROCESSING
-  COMPLETED
-  PARTIAL
-  FAILED
-}
-
 enum NotificationType {
   ORDER_ATTENTION
   SYNC_FAILURE
   HIGH_RETURN_RATE
   SETTLEMENT_MISMATCH
   CONNECTION_EXPIRED
-  IMPORT_FAILURE
 }
 
 enum NotificationSeverity {
@@ -149,7 +139,6 @@ model SellerProfile {
   currency                 String                  @default("INR") @db.VarChar(3)
   notifySyncFailures       Boolean                 @default(true) @map("notify_sync_failures")
   notifySettlementMismatch Boolean                 @default(true) @map("notify_settlement_mismatch")
-  notifyImportFailures     Boolean                 @default(true) @map("notify_import_failures")
   createdAt                DateTime                @default(now()) @map("created_at")
   updatedAt                DateTime                @updatedAt @map("updated_at")
   user                     User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -161,7 +150,6 @@ model SellerProfile {
   orders                   Order[]
   returns                  Return[]
   settlements              Settlement[]
-  importJobs               ImportJob[]
   notifications            Notification[]
   subscription             Subscription?
   auditLogs                AuditLog[]
@@ -185,7 +173,6 @@ model Marketplace {
   orders              Order[]
   returns             Return[]
   settlements         Settlement[]
-  importJobs          ImportJob[]
 
   @@map("marketplaces")
 }
@@ -491,51 +478,6 @@ model SettlementLine {
   @@unique([settlementId, externalLineId])
   @@index([orderId])
   @@map("settlement_lines")
-}
-
-model ImportJob {
-  id              String           @id @default(uuid())
-  sellerProfileId String           @map("seller_profile_id")
-  marketplaceId   String           @map("marketplace_id")
-  dataType        SyncDataType     @map("data_type")
-  fileName        String           @map("file_name")
-  fileHash        String           @map("file_hash")
-  status          ImportStatus
-  totalRows       Int              @default(0) @map("total_rows")
-  processedRows   Int              @default(0) @map("processed_rows")
-  failedRows      Int              @default(0) @map("failed_rows")
-  mapping         Json?
-  stagedCiphertext String?         @map("staged_ciphertext") @db.Text
-  stagedIv         String?         @map("staged_iv")
-  stagedAuthTag    String?         @map("staged_auth_tag")
-  stagedKeyVersion Int?            @map("staged_key_version")
-  lockedAt        DateTime?        @map("locked_at")
-  processingToken String?          @map("processing_token")
-  attempts        Int              @default(0)
-  errorSummary    String?          @map("error_summary")
-  completedAt     DateTime?        @map("completed_at")
-  createdAt       DateTime         @default(now()) @map("created_at")
-  sellerProfile   SellerProfile    @relation(fields: [sellerProfileId], references: [id], onDelete: Cascade)
-  marketplace     Marketplace      @relation(fields: [marketplaceId], references: [id], onDelete: Restrict)
-  errors          ImportRowError[]
-
-  @@unique([sellerProfileId, marketplaceId, dataType, fileHash], map: "import_jobs_import_identity_key")
-  @@index([sellerProfileId, createdAt(sort: Desc)])
-  @@index([status, createdAt])
-  @@index([status, lockedAt])
-  @@map("import_jobs")
-}
-
-model ImportRowError {
-  id          String    @id @default(uuid())
-  importJobId String    @map("import_job_id")
-  rowNumber   Int       @map("row_number")
-  code        String
-  message     String
-  importJob   ImportJob @relation(fields: [importJobId], references: [id], onDelete: Cascade)
-
-  @@index([importJobId, rowNumber])
-  @@map("import_row_errors")
 }
 
 model Notification {

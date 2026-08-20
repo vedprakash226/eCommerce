@@ -53,7 +53,7 @@ export class ProfileService {
     const id = this.context.requireSellerProfileId(authUser);
     return this.prisma.sellerProfile.findUniqueOrThrow({
       where: { id },
-      select: { notifySyncFailures: true, notifySettlementMismatch: true, notifyImportFailures: true }
+      select: { notifySyncFailures: true, notifySettlementMismatch: true }
     });
   }
 
@@ -62,7 +62,7 @@ export class ProfileService {
     return this.prisma.sellerProfile.update({
       where: { id: this.context.requireSellerProfileId(authUser) },
       data,
-      select: { notifySyncFailures: true, notifySettlementMismatch: true, notifyImportFailures: true }
+      select: { notifySyncFailures: true, notifySettlementMismatch: true }
     });
   }
 

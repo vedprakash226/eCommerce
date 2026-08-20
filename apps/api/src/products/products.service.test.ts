@@ -18,7 +18,7 @@ describe("ProductsService cost recalculation", () => {
     const service = new ProductsService(prisma as never, context as never);
 
     await expect(service.setCost({} as never, "product-1", {
-      marketplaceCode: "AMAZON", amount: "125.00", currency: "INR", effectiveFrom: "2026-08-19"
+      marketplaceCode: "FLIPKART", amount: "125.00", currency: "INR", effectiveFrom: "2026-08-19"
     })).resolves.toMatchObject({ id: "cost-1", amount: "125.00" });
 
     expect(transaction.productCostRecalculation.upsert).toHaveBeenCalledWith(expect.objectContaining({

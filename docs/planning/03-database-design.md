@@ -7,7 +7,7 @@
 ## Domain model
 
 - Connections: `Marketplace`, `MarketplaceConnection`, encrypted `MarketplaceCredential`, `SyncState`, and `OAuthState`.
-- Jobs/imports: `SyncJob`, `ImportJob`, and bounded `ImportRowError` diagnostics.
+- Jobs: `SyncJob` with bounded retries, locks, and cursor state.
 - Commerce: `Product`, `MarketplaceProduct`, `ProductCost`, `Order`, `OrderItem`, `Return`, `Settlement`, and `SettlementLine`.
 - Platform: `Subscription`, deduplicated `BillingWebhookEvent`, `Notification`, and `AuditLog`.
 
@@ -18,7 +18,6 @@ Money uses `Decimal(18,2)` in storage and integer minor units for calculations. 
 - Connection credentials contain only AES-256-GCM ciphertext, IV, and authentication tag.
 - Orders retain analytics fields, not buyer PII.
 - Sync cursors advance only after successful normalized writes.
-- Raw CSV rows are not retained; errors contain row number and bounded diagnostic text.
 - Billing webhook IDs are unique; marketplace settlement rows are never referenced by subscriptions.
 
 Migrations are append-only and deployed before application rollout. Production rollback uses forward correction plus database restore for catastrophic cases.

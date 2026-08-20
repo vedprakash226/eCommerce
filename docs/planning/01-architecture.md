@@ -7,7 +7,7 @@ The system is a modular monolith with two deployable processes and one PostgreSQ
 ```text
 Browser -> Next.js server components/actions -> NestJS REST API -> PostgreSQL
                                       |              |
-                               Supabase Auth    Amazon / Razorpay
+                               Supabase Auth    Flipkart / Meesho / Razorpay
 ```
 
 - `apps/web`: Next.js presentation and server-only API data access. Browser components never receive API bearer tokens.
@@ -17,7 +17,7 @@ Browser -> Next.js server components/actions -> NestJS REST API -> PostgreSQL
 
 ## Domain boundaries
 
-Identity/profile, connections/credentials, synchronization/imports, catalog, orders, returns, settlements, analytics, subscription billing, notifications, and audit are separate modules. Marketplace payloads terminate inside connector/import adapters and become normalized records before reaching UI contracts.
+Identity/profile, connections/credentials, synchronization, catalog, orders, returns, settlements, analytics, subscription billing, notifications, and audit are separate modules. Marketplace payloads terminate inside connector adapters and become normalized records before reaching UI contracts.
 
 All seller-owned queries obtain `sellerProfileId` from the authenticated local account. No controller accepts tenant identity from browser input. Subscription billing and settlement analytics have no schema relationship.
 

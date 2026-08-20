@@ -17,10 +17,10 @@ export class DashboardService {
       this.prisma.order.count({ where: { sellerProfileId, orderDate: { gte: from } } }),
       this.prisma.order.aggregate({ where: { sellerProfileId, orderDate: { gte: from } }, _sum: { revenue: true, estimatedProfit: true } }),
       this.prisma.return.groupBy({ by: ["orderId"], where: { sellerProfileId, order: { orderDate: { gte: from } } } }),
-      this.prisma.marketplaceConnection.findMany({ where: { sellerProfileId }, include: { marketplace: true }, orderBy: { createdAt: "asc" } }),
+      this.prisma.marketplaceConnection.findMany({ where: { sellerProfileId, marketplace: { code: { in: ["FLIPKART", "MEESHO"] } } }, include: { marketplace: true }, orderBy: { createdAt: "asc" } }),
       this.prisma.notification.findMany({ where: { sellerProfileId, readAt: null }, orderBy: { createdAt: "desc" }, take: 10 }),
-      this.prisma.order.findMany({ where: { sellerProfileId }, include: { marketplace: true }, orderBy: [{ orderDate: "desc" }, { id: "desc" }], take: 5 }),
-      this.prisma.settlement.findMany({ where: { sellerProfileId, status: "MISMATCH" }, include: { marketplace: true }, orderBy: { settlementDate: "desc" }, take: 5 }),
+      this.prisma.order.findMany({ where: { sellerProfileId, marketplace: { code: { in: ["FLIPKART", "MEESHO"] } } }, include: { marketplace: true }, orderBy: [{ orderDate: "desc" }, { id: "desc" }], take: 5 }),
+      this.prisma.settlement.findMany({ where: { sellerProfileId, status: "MISMATCH", marketplace: { code: { in: ["FLIPKART", "MEESHO"] } } }, include: { marketplace: true }, orderBy: { settlementDate: "desc" }, take: 5 }),
       this.prisma.$queryRaw<TrendRow[]>`
         SELECT date_trunc('day', "order_date") AS "day",
                COALESCE(SUM("revenue"), 0) AS "revenue",

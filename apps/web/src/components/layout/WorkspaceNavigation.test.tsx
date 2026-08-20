@@ -29,5 +29,7 @@ describe("onboarding navigation", () => {
     render(<WorkspaceAccessProvider stage="ready"><WorkspaceNavigation email="seller@example.com" /></WorkspaceAccessProvider>);
     expect(screen.getByRole("link", { name: "Overview" })).toHaveAttribute("href", "/dashboard");
     expect(screen.getByRole("link", { name: "Orders" })).toHaveAttribute("href", "/orders");
+    expect(screen.queryByRole("link", { name: "Products" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Imports" })).not.toBeInTheDocument();
   });
 });

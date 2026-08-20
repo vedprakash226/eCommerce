@@ -1,6 +1,6 @@
 "use server";
 
-import type { ImportConfirmInput, ImportPreviewInput, SellerProfileInput } from "@ecommerce/shared";
+import type { SellerProfileInput } from "@ecommerce/shared";
 import { revalidatePath } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { ApiRequestError, apiServerFetch } from "../../lib/server-api";
@@ -25,16 +25,16 @@ export async function saveProfile(input: SellerProfileInput) {
   return execute(() => apiServerFetch("/profile", { method: "PUT", body: JSON.stringify(input) }), ["/settings/profile", "/dashboard"]);
 }
 
-export async function saveNotificationPreferences(input: { notifySyncFailures: boolean; notifySettlementMismatch: boolean; notifyImportFailures: boolean }) {
+export async function saveNotificationPreferences(input: { notifySyncFailures: boolean; notifySettlementMismatch: boolean }) {
   return execute(() => apiServerFetch("/profile/notification-preferences", { method: "PUT", body: JSON.stringify(input) }), ["/settings/notifications"]);
 }
 
-export async function startAmazonAuthorization() {
-  return execute<{ authorizeUrl: string }>(() => apiServerFetch("/marketplace-connections/amazon/authorization-sessions", { method: "POST" }));
+export async function startFlipkartAuthorization() {
+  return execute<{ authorizeUrl: string }>(() => apiServerFetch("/marketplace-connections/flipkart/authorization-sessions", { method: "POST" }));
 }
 
-export async function createImportSource(code: "MEESHO" | "CSV", displayName: string) {
-  return execute(() => apiServerFetch("/marketplace-connections/import-sources", { method: "POST", body: JSON.stringify({ code, displayName }) }), ["/settings/connections"]);
+export async function connectMeesho(input: { sellerId: string; accessToken: string }) {
+  return execute(() => apiServerFetch("/marketplace-connections/meesho", { method: "POST", body: JSON.stringify(input) }), ["/settings/connections"]);
 }
 
 export async function syncConnection(id: string) {
@@ -43,35 +43,6 @@ export async function syncConnection(id: string) {
 
 export async function disconnectConnection(id: string) {
   return execute(() => apiServerFetch(`/marketplace-connections/${encodeURIComponent(id)}/disconnect`, { method: "POST" }), ["/settings/connections", "/dashboard"]);
-}
-
-export async function saveProduct(input: { masterSku: string; name: string }) {
-  return execute(() => apiServerFetch("/products", { method: "POST", body: JSON.stringify(input) }), ["/products"]);
-}
-
-export async function saveProductCost(id: string, input: { marketplaceCode: string; amount: string; currency: string; effectiveFrom: string; notes?: string }) {
-  return execute(() => apiServerFetch(`/products/${encodeURIComponent(id)}/cost`, {
-    method: "PUT",
-    body: JSON.stringify(input)
-  }), ["/products", "/dashboard", "/orders"]);
-}
-
-export async function mapMarketplaceProduct(listingId: string, productId: string) {
-  return execute(
-    () => apiServerFetch(`/marketplace-products/${encodeURIComponent(listingId)}/mapping`, {
-      method: "PUT",
-      body: JSON.stringify({ productId })
-    }),
-    ["/products", "/dashboard", "/orders"]
-  );
-}
-
-export async function previewImport(input: ImportPreviewInput) {
-  return execute<Record<string, unknown>>(() => apiServerFetch("/imports/preview", { method: "POST", body: JSON.stringify(input) }));
-}
-
-export async function confirmImport(input: ImportConfirmInput) {
-  return execute<Record<string, unknown>>(() => apiServerFetch("/imports/confirm", { method: "POST", body: JSON.stringify(input) }), ["/imports", "/dashboard", "/orders", "/returns", "/settlements"]);
 }
 
 export async function startSubscription(plan: "MONTHLY" | "ANNUAL") {

@@ -1,4 +1,4 @@
-const workspacePath = /^\/(dashboard|orders|returns|settlements|products|imports|settings|reset-password)(?:[/?#]|$)/;
+const workspacePath = /^\/(dashboard|orders|returns|settlements|settings|reset-password)(?:[/?#]|$)/;
 
 export function safeCallbackPath(candidate: string, origin: string): string {
   if (!candidate.startsWith("/") || candidate.startsWith("//") || candidate.includes("\\") || !workspacePath.test(candidate)) {

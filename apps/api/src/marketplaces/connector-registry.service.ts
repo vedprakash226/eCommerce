@@ -1,14 +1,14 @@
-import { Injectable, NotImplementedException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type { MarketplaceCode } from "@ecommerce/shared";
-import { AmazonConnector } from "./amazon/amazon.connector";
 import type { MarketplaceConnector } from "./connectors/connector.types";
+import { FlipkartConnector } from "./flipkart/flipkart.connector";
+import { MeeshoConnector } from "./meesho/meesho.connector";
 
 @Injectable()
 export class ConnectorRegistryService {
-  constructor(private readonly amazon: AmazonConnector) {}
+  constructor(private readonly flipkart: FlipkartConnector, private readonly meesho: MeeshoConnector) {}
 
   get(code: MarketplaceCode): MarketplaceConnector {
-    if (code === "AMAZON") return this.amazon;
-    throw new NotImplementedException(`${code} uses report import in this MVP`);
+    return code === "FLIPKART" ? this.flipkart : this.meesho;
   }
 }

@@ -63,7 +63,7 @@ Phase 1 tenancy model.
 ### Deliverables
 Prisma domain schema, enums, constraints, indexes, migration, shared validation contracts.
 ### Database Changes
-Marketplace, connection, sync, product, order, return, settlement, import, notification, subscription, webhook, audit, and OAuth models.
+Marketplace, connection, sync, product, order, return, settlement, notification, subscription, webhook, audit, and OAuth models.
 ### Backend Changes
 Prisma lifecycle service and seller-context access boundary.
 ### Frontend Changes
@@ -102,20 +102,20 @@ A connector can execute an idempotent job and update its cursor only after succe
 ### Suggested Codex Tasks
 3.1 define interface; 3.2 credential vault; 3.3 registry; 3.4 scheduler/retries; 3.5 failure tests.
 
-## Phase 4 — Amazon marketplace
+## Phase 4 — Flipkart and Meesho marketplaces
 
 ### Goal
-Connect an Amazon India seller and synchronize read-only orders.
+Connect Flipkart and Meesho sellers and synchronize read-only orders.
 ### Why It Exists
-Amazon provides the first API-backed source for normalized seller analytics.
+The first release is useful only when its two supported marketplaces both feed the same normalized analytics model.
 ### Dependencies
-Phase 3 plus an approved Amazon application.
+Phase 3, an approved Flipkart application, and Meesho partner API access.
 ### Deliverables
-OAuth connection, token exchange/storage, health/disconnect, Orders API adapter and item normalization.
+Flipkart OAuth, Meesho partner credentials, encrypted storage, health/disconnect, Orders API adapters, and item normalization.
 ### Database Changes
-Amazon marketplace seed and connection/cursor records.
+Flipkart and Meesho marketplace catalog and connection/cursor records.
 ### Backend Changes
-One-use OAuth state, LWA refresh flow, SP-API calls, pagination, error mapping, idempotent order/item writes.
+One-use Flipkart OAuth state, token refresh, Meesho partner authorization, safe pagination, error mapping, and idempotent order/item writes.
 ### Frontend Changes
 Connect/reconnect/disconnect and health/sync experience.
 ### Security Considerations
@@ -125,7 +125,7 @@ Redacted fixtures, normalization, state expiry/replay, token/health failures, du
 ### Acceptance Criteria
 An authorized seller can connect, observe health, and synchronize normalized orders without credentials entering browser state.
 ### Suggested Codex Tasks
-4.1 OAuth state; 4.2 token vault integration; 4.3 Orders adapter; 4.4 sync persistence; 4.5 settings UI/tests.
+4.1 Flipkart OAuth state; 4.2 token vault integration; 4.3 both Orders adapters; 4.4 sync persistence; 4.5 settings UI/tests.
 
 ## Phase 5 — Unified orders
 
@@ -134,7 +134,7 @@ Let sellers browse marketplace-neutral orders and details.
 ### Why It Exists
 Normalized data becomes useful only through a fast, explainable workflow.
 ### Dependencies
-Phases 2-4 or imported order data.
+Phases 2-4.
 ### Deliverables
 Order list/detail APIs, filters, order/SKU search, cursor pagination, responsive pages.
 ### Database Changes
@@ -159,7 +159,7 @@ Show return/RTO outcomes and settlement reconciliation.
 ### Why It Exists
 Revenue alone does not expose lost orders, fees, or payout mismatch.
 ### Dependencies
-Phase 2 and connector/import records.
+Phase 2 and connector records.
 ### Deliverables
 Return list/summary, settlement list/detail, line-level reconciliation and status explanations.
 ### Database Changes
@@ -186,13 +186,13 @@ Seller decisions require a consistent margin signal with explicit missing inputs
 ### Dependencies
 Orders/items and product model.
 ### Deliverables
-Products, manual marketplace SKU mapping, time-effective costs, profit/margin calculations and indicators.
+Internal product/SKU mapping, time-effective costs, and profit/margin calculations used during order ingestion.
 ### Database Changes
 Product, mapping, and cost uniqueness/effective-date indexes; calculated order fields.
 ### Backend Changes
 Cost/mapping mutations and integer-minor-unit recalculation.
 ### Frontend Changes
-Product manager, cost forms, mappings, estimated profit and missing-cost cues.
+Estimated profit and missing-input cues within commerce views; no standalone Product workspace in the first release.
 ### Security Considerations
 Mutations are seller-scoped and validated; displayed values are explicitly estimates.
 ### Testing Requirements
@@ -202,30 +202,30 @@ For complete inputs the estimate is deterministic; incomplete inputs remain clea
 ### Suggested Codex Tasks
 7.1 money primitives; 7.2 product/cost API; 7.3 mapping; 7.4 recalculation; 7.5 UI/tests.
 
-## Phase 8 — CSV imports
+## Phase 8 — Deferred CSV imports
 
 ### Goal
-Ingest supported order, return, and settlement files safely.
+Keep file ingestion outside the first public release.
 ### Why It Exists
-Meesho/generic workflows need an MVP path before verified API access.
+Flipkart and Meesho are API-backed for the first release; CSV can be reconsidered after that workflow succeeds.
 ### Dependencies
-Normalized domain services.
+Evidence that a file workflow is needed after launch.
 ### Deliverables
-Upload/preview/confirm workflow, required-header templates, deduplication, row diagnostics, import history.
+None in the first release.
 ### Database Changes
-Import job, data type, hash/status/counts, and bounded row-error records.
+Retired import tables and notification preferences are removed by the first-release migration.
 ### Backend Changes
-5 MB/10,000-row boundary, BOM/header normalization, schema parsing, idempotent writes and audit/notifications.
+No import controller or service is registered.
 ### Frontend Changes
-Staged wizard, preview summary, confirmation, progress/result/history/detail screens.
+No Import navigation or routes are shipped.
 ### Security Considerations
-File type/size/header/row validation, sanitized filename, no formula execution or raw-row retention.
+The API JSON body limit returns to a small request-oriented boundary after file upload removal.
 ### Testing Requirements
-Valid templates, malformed/oversized files, duplicate upload, partial failures, tenant isolation.
+Tests assert that retired routes and navigation are unavailable.
 ### Acceptance Criteria
-Supported CSV data normalizes idempotently and row failures are actionable without exposing raw data.
+CSV is absent from the release surface and runtime dependencies.
 ### Suggested Codex Tasks
-8.1 schemas/templates; 8.2 preview parser; 8.3 confirm processors; 8.4 history UI; 8.5 adversarial tests.
+Re-plan this phase only after the API-backed first release has validated the need.
 
 ## Phase 9 — Dashboard and Needs Attention
 
@@ -234,7 +234,7 @@ Summarize performance and surface actionable exceptions.
 ### Why It Exists
 Sellers need a decision surface, not only record tables.
 ### Dependencies
-Orders, returns, settlements, profit, sync/import states.
+Orders, returns, settlements, profit, and sync states.
 ### Deliverables
 Revenue/order/profit/return KPIs, trend, recent orders, connection health, notifications and reconciliation issues.
 ### Database Changes

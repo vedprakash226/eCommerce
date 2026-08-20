@@ -107,6 +107,24 @@
       },
       "createdAt": "2026-08-19T15:14:42.066Z",
       "updatedAt": "2026-08-19T15:14:42.066Z"
+    },
+    "swarm-1787214227758-cqrpq9": {
+      "swarmId": "swarm-1787214227758-cqrpq9",
+      "topology": "hierarchical",
+      "maxAgents": 8,
+      "status": "running",
+      "agents": [],
+      "tasks": [],
+      "config": {
+        "topology": "hierarchical",
+        "maxAgents": 8,
+        "strategy": "specialized",
+        "communicationProtocol": "message-bus",
+        "autoScaling": true,
+        "consensusMechanism": "majority"
+      },
+      "createdAt": "2026-08-20T08:23:47.758Z",
+      "updatedAt": "2026-08-20T08:23:47.758Z"
     }
   },
   "version": "3.0.0"

@@ -28,8 +28,8 @@ export class SyncService {
     });
     if (!connection) throw new NotFoundException("Marketplace connection not found");
     if (connection.status === "DISCONNECTED") throw new BadRequestException("Reconnect this marketplace before syncing");
-    if (connection.marketplace.code !== "AMAZON" || !connection.credential) {
-      throw new BadRequestException("This source supports CSV imports rather than API synchronization");
+    if ((connection.marketplace.code !== "FLIPKART" && connection.marketplace.code !== "MEESHO") || !connection.credential) {
+      throw new BadRequestException("This marketplace does not support API synchronization");
     }
     return this.enqueueConnection(connectionId);
   }
@@ -69,7 +69,7 @@ export class SyncService {
     const connections = await this.prisma.marketplaceConnection.findMany({
       where: {
         status: { in: ["CONNECTED", "SYNC_FAILED"] },
-        marketplace: { code: "AMAZON" },
+        marketplace: { code: { in: ["FLIPKART", "MEESHO"] } },
         credential: { isNot: null },
         OR: [{ lastSuccessfulSyncAt: null }, { lastSuccessfulSyncAt: { lt: due } }]
       },
@@ -178,9 +178,11 @@ export class SyncService {
           create: { orderId: savedOrder.id, ...item }
         });
       }
-      await transaction.orderItem.deleteMany({
-        where: { orderId: savedOrder.id, externalItemId: { notIn: itemInputs.map((item) => item.externalItemId) } }
-      });
+      if (order.itemsComplete !== false) {
+        await transaction.orderItem.deleteMany({
+          where: { orderId: savedOrder.id, externalItemId: { notIn: itemInputs.map((item) => item.externalItemId) } }
+        });
+      }
     });
   }
 

@@ -17,7 +17,8 @@ import { AuditService } from "./common/audit.service";
 import { AuthenticatedThrottlerGuard } from "./common/authenticated-throttler.guard";
 import { IpAbuseGuard } from "./common/ip-abuse.guard";
 import { HealthController } from "./health.controller";
-import { AmazonConnector } from "./marketplaces/amazon/amazon.connector";
+import { FlipkartConnector } from "./marketplaces/flipkart/flipkart.connector";
+import { MeeshoConnector } from "./marketplaces/meesho/meesho.connector";
 import { ConnectionsController } from "./marketplaces/connections.controller";
 import { ConnectionsService } from "./marketplaces/connections.service";
 import { ConnectorRegistryService } from "./marketplaces/connector-registry.service";
@@ -32,10 +33,7 @@ import { ReturnsController } from "./returns/returns.controller";
 import { ReturnsService } from "./returns/returns.service";
 import { SettlementsController } from "./settlements/settlements.controller";
 import { SettlementsService } from "./settlements/settlements.service";
-import { ProductsController } from "./products/products.controller";
 import { ProductsService } from "./products/products.service";
-import { ImportsController } from "./imports/imports.controller";
-import { ImportsService } from "./imports/imports.service";
 import { SubscriptionController } from "./subscription/subscription.controller";
 import { SubscriptionService } from "./subscription/subscription.service";
 import { SubscriptionGuard } from "./subscription/subscription.guard";
@@ -52,14 +50,15 @@ import { DashboardService } from "./dashboard/dashboard.service";
     ScheduleModule.forRoot(),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])
   ],
-  controllers: [HealthController, ProfileController, ConnectionsController, SyncController, OrdersController, ReturnsController, SettlementsController, ProductsController, ImportsController, SubscriptionController, DashboardController],
+  controllers: [HealthController, ProfileController, ConnectionsController, SyncController, OrdersController, ReturnsController, SettlementsController, SubscriptionController, DashboardController],
   providers: [
     PrismaService,
     SellerContextService,
     AuditService,
     MfaPolicyService,
     ProfileService,
-    AmazonConnector,
+    FlipkartConnector,
+    MeeshoConnector,
     CredentialVaultService,
     ConnectorRegistryService,
     ConnectionsService,
@@ -68,7 +67,6 @@ import { DashboardService } from "./dashboard/dashboard.service";
     ReturnsService,
     SettlementsService,
     ProductsService,
-    ImportsService,
     SubscriptionService,
     DashboardService,
     { provide: APP_FILTER, useClass: ApiExceptionFilter },

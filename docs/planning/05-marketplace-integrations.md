@@ -2,14 +2,14 @@
 
 ## Connector contract
 
-Connectors expose marketplace identity, capabilities, connection validation, and supported incremental sync operations. Provider-specific response types and error vocabulary stay inside their module; only normalized orders/returns/settlements cross the boundary.
+Connectors expose marketplace identity, capabilities, connection validation, and supported incremental sync operations. Provider-specific response types and error vocabulary stay inside their module; only normalized records cross the boundary.
 
-## Amazon first
+## First-release providers
 
-The implemented Amazon India adapter uses Login with Amazon authorization/refresh tokens and the SP-API EU production endpoint. It requests read-only order data, fetches order items, excludes buyer PII, categorizes throttling/auth/transient failures, and normalizes identifiers, quantities, statuses, dates, and amounts.
+The public marketplace catalog and connector registry contain only Flipkart and Meesho. Both expose the `ORDERS` capability; returns and settlement ingestion stay deferred until their provider contracts are implemented and verified.
 
-Connection flow: create one-use OAuth state, redirect to Seller Central consent, exchange the callback code, encrypt the refresh token, validate health, then enqueue synchronization. A failed exchange or validation does not expose provider response bodies.
+The Flipkart adapter uses the official third-party OAuth authorization-code flow and read-only shipment filter. It categorizes throttling, authorization, validation, and transient failures; validates provider pagination URLs; excludes buyer PII; and normalizes orders and line items. Connection flow: create one-use OAuth state, redirect to Flipkart consent, exchange the callback code, encrypt tokens, then enqueue synchronization.
 
-## CSV and later marketplaces
+Meesho partner API details are supplied during partner onboarding rather than embedded in this repository. Configure its HTTPS base URL and orders path, then connect with the issued seller ID and access token. The adapter validates the connection before storing encrypted credentials and expects a paginated order envelope with `orders`, `nextCursor`, and `hasMore` fields. Provider-specific field mapping must be checked against the contract supplied for the production account.
 
-CSV is the supported fallback for Meesho and generic data. Flipkart remains P1 until official production access and seller onboarding constraints are verified. New connectors must implement fixture-based normalization, idempotency, credential isolation, pagination/cursor behavior, and rate-limit handling before registry activation.
+CSV upload/import and all other marketplaces are intentionally outside the first release. New connectors must implement fixture-based normalization, idempotency, credential isolation, pagination/cursor behavior, and rate-limit handling before registry activation.

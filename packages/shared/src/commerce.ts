@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-export const marketplaceCodeSchema = z.enum(["AMAZON", "FLIPKART", "MEESHO", "CSV"]);
+export const marketplaceCodeSchema = z.enum(["FLIPKART", "MEESHO"]);
 export const marketplaceCapabilitySchema = z.enum(["ORDERS", "RETURNS", "SETTLEMENTS", "PRODUCTS", "INVENTORY"]);
 export const orderStatusSchema = z.enum([
   "PENDING",
@@ -72,8 +72,7 @@ export const productMappingSchema = z.object({
 
 export const notificationPreferencesSchema = z.object({
   notifySyncFailures: z.boolean(),
-  notifySettlementMismatch: z.boolean(),
-  notifyImportFailures: z.boolean()
+  notifySettlementMismatch: z.boolean()
 });
 
 export type MarketplaceCode = z.infer<typeof marketplaceCodeSchema>;

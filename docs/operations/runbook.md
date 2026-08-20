@@ -2,18 +2,18 @@
 
 ## Health and alerting
 
-Probe `/health/live` for process liveness and `/health/ready` for database readiness. Alert on readiness failures, elevated 5xx rate, authentication/webhook signature failures, `RECONNECT_REQUIRED` connections, and repeatedly failed sync/import jobs. Correlate safe structured logs by `x-request-id`; configure a Sentry/error sink through deployment secrets when used.
+Probe `/health/live` for process liveness and `/health/ready` for database readiness. Alert on readiness failures, elevated 5xx rate, authentication/webhook signature failures, `REAUTH_REQUIRED` connections, and repeatedly failed sync jobs. Correlate safe structured logs by `x-request-id`; configure a Sentry/error sink through deployment secrets when used.
 
 ## Backup and restore
 
 - Managed PostgreSQL: daily encrypted backup, point-in-time recovery where available, 30-day retention.
-- Secrets: separately escrow Supabase/Amazon/Razorpay configuration and the credential encryption key in a managed secret system. Never place them in a database dump.
+- Secrets: separately escrow Supabase/Flipkart/Meesho/Razorpay configuration and the credential encryption key in a managed secret system. Never place them in a database dump.
 - Monthly staging drill: create an isolated database, restore the latest backup, apply pending migrations, run row-count/constraint checks, start the API, and verify readiness plus representative seller records.
 - Record backup identifier, exact source revision, start/end time, integrity checks, and operator. Delete the isolated drill database through the provider's approved recoverable workflow.
 
 ## Deployment and rollback
 
-Apply migrations before the compatible API. Verify health, auth, dashboard, CSV preview, and webhook staging paths before promoting the web build. For application regression, redeploy the previous compatible artifact. Do not roll back a destructive migration; ship a forward fix or restore into an isolated environment, validate, and then execute the approved recovery plan.
+Apply migrations before the compatible API. Verify health, auth, dashboard, both marketplace connections, order synchronization, and webhook staging paths before promoting the web build. For application regression, redeploy the previous compatible artifact. Do not roll back a destructive migration; ship a forward fix or restore into an isolated environment, validate, and then execute the approved recovery plan.
 
 ## Incidents
 

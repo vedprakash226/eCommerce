@@ -1,9 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-test("renders the public product entry point", async ({ page }) => {
+test("renders the public seller entry point", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: /operate every marketplace/i })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /operate Flipkart and Meesho/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /log in/i })).toBeVisible();
+});
+
+test("retired Product and Import routes are not exposed", async ({ page }) => {
+  for (const path of ["/products", "/imports"]) {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  }
 });
 
 test("redirects an anonymous seller away from the workspace", async ({ page }) => {

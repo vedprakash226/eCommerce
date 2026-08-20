@@ -21,6 +21,8 @@ Copy `.env.example` to `.env` and fill in:
 - `APP_URL`
 - `API_URL`
 - `MARKETPLACE_CREDENTIAL_ENCRYPTION_KEY`
+- `FLIPKART_OAUTH_CLIENT_ID`, `FLIPKART_OAUTH_CLIENT_SECRET`, and `FLIPKART_OAUTH_REDIRECT_URI` to test Flipkart.
+- `MEESHO_API_BASE_URL` and `MEESHO_API_ORDERS_PATH` to test Meesho with the partner contract supplied for your account.
 
 Do not commit `.env` files.
 
@@ -73,7 +75,7 @@ Default URLs:
 2. Verify the email through Supabase.
 3. Log in at `/login`.
 4. Complete the seller profile at `/settings/profile`. Other workspace tabs remain disabled until this step is complete.
-5. Continue to `/dashboard`, then connect Amazon or enable a CSV import source.
+5. Continue to `/dashboard`, then connect Flipkart or Meesho from `/settings/connections`.
 6. Optionally enable TOTP 2FA at `/settings/security`. Accounts with a verified factor are challenged during future sessions; accounts without one continue at AAL1.
 
 ## Manual MVP Smoke Test
@@ -82,8 +84,8 @@ Default URLs:
 2. Before saving the profile, open `/dashboard`, `/orders`, or `/settings/connections` directly. Each URL must return to `/settings/profile`, and every workspace navigation item except Profile and Log out must be disabled.
 3. Save a full name and business/store name. The app must advance to `/dashboard`, and all workspace navigation items must become available without requiring 2FA.
 4. Optionally open `/settings/security`, enroll a TOTP authenticator, scan the QR code, and verify a current six-digit code. On a later AAL1 login, an account with this verified factor must challenge at `/mfa/verify`; an account without a verified factor must continue directly to `/dashboard`.
-5. Create a CSV source, preview a small import, and confirm it. The API returns a queued import and the detail page refreshes until it becomes `COMPLETED`, `PARTIAL`, or `FAILED`.
-6. Check direct URLs and both desktop/mobile navigation for Dashboard, Orders, Returns, Settlements, Products, Imports, Connections, Subscription, Notifications, Security, and Profile.
+5. Connect Flipkart through OAuth or Meesho with partner-issued credentials, then queue an order sync. Confirm connection health and newly synchronized orders on the dashboard and Orders page.
+6. Check direct URLs and both desktop/mobile navigation for Dashboard, Orders, Returns, Settlements, Connections, Subscription, Notifications, Security, and Profile. Confirm Products and Imports are absent and their old URLs do not open a workspace feature.
 
 Run the automated gate before considering the smoke test complete:
 

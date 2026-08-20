@@ -9,11 +9,13 @@ import { parseRequestBody } from "../common/parse-request";
 import { ConnectionsService } from "./connections.service";
 import { RequireSubscription } from "../subscription/subscription.decorator";
 
-const importSourceSchema = z.object({ code: z.enum(["MEESHO", "CSV"]), displayName: z.string().trim().min(2).max(120) });
-const amazonCallbackSchema = z.object({
+const flipkartCallbackSchema = z.object({
   state: z.string().min(32).max(256),
-  spapi_oauth_code: z.string().min(1).max(2_048),
-  selling_partner_id: z.string().regex(/^[A-Z0-9]{1,256}$/)
+  code: z.string().min(1).max(2_048)
+});
+const meeshoConnectionSchema = z.object({
+  sellerId: z.string().trim().min(2).max(120).regex(/^[A-Za-z0-9._-]+$/),
+  accessToken: z.string().trim().min(16).max(4_096)
 });
 
 @Controller()
@@ -27,24 +29,23 @@ export class ConnectionsController {
   @RequireAal2()
   list(@CurrentUser() user: AuthenticatedUser) { return this.connections.list(user); }
 
-  @Post("marketplace-connections/import-sources")
+  @Post("marketplace-connections/meesho")
   @RequireAal2()
   @RequireSubscription()
-  createImportSource(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
-    const input = parseRequestBody(importSourceSchema, body);
-    return this.connections.createImportSource(user, input.code, input.displayName);
+  connectMeesho(@CurrentUser() user: AuthenticatedUser, @Body() body: unknown) {
+    return this.connections.connectMeesho(user, parseRequestBody(meeshoConnectionSchema, body));
   }
 
-  @Post("marketplace-connections/amazon/authorization-sessions")
+  @Post("marketplace-connections/flipkart/authorization-sessions")
   @RequireAal2()
   @RequireSubscription()
-  startAmazon(@CurrentUser() user: AuthenticatedUser) { return this.connections.startAmazonAuthorization(user); }
+  startFlipkart(@CurrentUser() user: AuthenticatedUser) { return this.connections.startFlipkartAuthorization(user); }
 
-  @Get("marketplace-connections/amazon/oauth/callback")
+  @Get("marketplace-connections/flipkart/oauth/callback")
   @Public()
-  async amazonCallback(@Query() query: unknown, @Res() response: Response) {
-    const { state, spapi_oauth_code: code, selling_partner_id: externalSellerId } = amazonCallbackSchema.parse(query);
-    const redirect = await this.connections.completeAmazonAuthorization({ state, code, externalSellerId });
+  async flipkartCallback(@Query() query: unknown, @Res() response: Response) {
+    const { state, code } = flipkartCallbackSchema.parse(query);
+    const redirect = await this.connections.completeFlipkartAuthorization({ state, code });
     response.redirect(303, redirect);
   }
 

@@ -14,7 +14,7 @@ async function bootstrap() {
 
   app.setGlobalPrefix("api/v1", { exclude: ["health/live", "health/ready"] });
   if (trustProxyHops > 0) app.set("trust proxy", trustProxyHops);
-  app.useBodyParser("json", { limit: "6mb" });
+  app.useBodyParser("json", { limit: "256kb" });
   app.use(helmet());
   app.enableShutdownHooks();
 

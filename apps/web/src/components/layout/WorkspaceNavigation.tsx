@@ -11,8 +11,7 @@ import { useWorkspaceAccess } from "./WorkspaceAccessProvider";
 
 const primary = [
   ["Overview", "/dashboard", "dashboard"], ["Orders", "/orders", "orders"],
-  ["Settlements", "/settlements", "payments"], ["Returns", "/returns", "returns"],
-  ["Products", "/products", "products"], ["Imports", "/imports", "import"]
+  ["Settlements", "/settlements", "payments"], ["Returns", "/returns", "returns"]
 ] as const;
 const secondary = [
   ["Marketplaces", "/settings/connections", "store"],

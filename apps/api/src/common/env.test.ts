@@ -25,6 +25,12 @@ describe("validateEnv", () => {
 
   it("rejects partially configured providers", () => {
     expect(() => validateEnv({ ...base, RAZORPAY_KEY_ID: "key" })).toThrow(/Razorpay configuration must be complete/i);
-    expect(() => validateEnv({ ...base, AMAZON_LWA_CLIENT_ID: "client" })).toThrow(/Amazon configuration must be complete/i);
+    expect(() => validateEnv({ ...base, FLIPKART_OAUTH_CLIENT_ID: "client" })).toThrow(/Flipkart configuration must be complete/i);
+    expect(() => validateEnv({ ...base, MEESHO_API_BASE_URL: "https://partner.example" })).toThrow(/Meesho configuration must be complete/i);
+  });
+
+  it("keeps Meesho requests on the configured HTTPS provider", () => {
+    expect(() => validateEnv({ ...base, MEESHO_API_BASE_URL: "http://partner.example", MEESHO_API_ORDERS_PATH: "/orders" })).toThrow(/HTTPS/i);
+    expect(() => validateEnv({ ...base, MEESHO_API_BASE_URL: "https://partner.example", MEESHO_API_ORDERS_PATH: "//untrusted.example/orders" })).toThrow(/configured API host/i);
   });
 });

@@ -24,7 +24,7 @@ export default async function SettlementsPage({ searchParams }: { searchParams: 
         <Metric currency={data.summary.currency} label="Difference" value={data.summary.difference} />
       </section>
       <form className="filter-bar mt-5">
-        <label>Marketplace<select className="input" defaultValue={query.marketplace ?? ""} name="marketplace"><option value="">All</option><option value="AMAZON">Amazon</option><option value="MEESHO">Meesho</option><option value="CSV">CSV</option></select></label>
+        <label>Marketplace<select className="input" defaultValue={query.marketplace ?? ""} name="marketplace"><option value="">All</option><option value="FLIPKART">Flipkart</option><option value="MEESHO">Meesho</option></select></label>
         <label>Status<select className="input" defaultValue={query.status ?? ""} name="status"><option value="">All</option>{["MATCHED", "PENDING", "MISMATCH", "UNKNOWN"].map((value) => <option key={value}>{value}</option>)}</select></label>
         <button className="button-secondary self-end">Apply</button>
       </form>

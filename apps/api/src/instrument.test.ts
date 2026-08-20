@@ -20,9 +20,9 @@ describe("API telemetry redaction", () => {
     const options = mocks.init.mock.calls[0]![0] as { beforeSend: (event: Event) => Event; tracesSampleRate: number };
     const event: Event = {
       request: {
-        url: "https://api.example.test/callback?spapi_oauth_code=secret",
-        query_string: "spapi_oauth_code=secret",
-        data: "raw,customer,csv",
+        url: "https://api.example.test/callback?code=secret",
+        query_string: "code=secret",
+        data: "sensitive request body",
         cookies: { session: "secret" },
         headers: { authorization: "Bearer secret", cookie: "session=secret", "x-razorpay-signature": "secret", accept: "application/json" }
       },

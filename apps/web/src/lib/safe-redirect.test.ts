@@ -11,4 +11,9 @@ describe("safeCallbackPath", () => {
     expect(safeCallbackPath("/\\evil.example", "https://seller.example")).toBe("/dashboard");
     expect(safeCallbackPath("https://evil.example", "https://seller.example")).toBe("/dashboard");
   });
+
+  it("rejects retired product and import routes", () => {
+    expect(safeCallbackPath("/products", "https://seller.example")).toBe("/dashboard");
+    expect(safeCallbackPath("/imports/new", "https://seller.example")).toBe("/dashboard");
+  });
 });

@@ -2,7 +2,7 @@
 
 ## Summary
 
-Create Markdown planning docs under `docs/planning/` only. No application code in this task.
+This plan now reflects the first public-release amendment: the application supports Flipkart and Meesho seller APIs only. The Product workspace and CSV import workflow are deferred.
 
 The MVP should be a modular monolith split into two deployable apps: `Next.js` frontend and `NestJS` backend, sharing one PostgreSQL database. This follows the user preference for separate frontend/backend scaling while keeping infrastructure simple.
 
@@ -14,20 +14,18 @@ Primary decisions:
 - ORM: Prisma.
 - Auth: Supabase Auth for email/password, reset password, email verification, sessions, and TOTP 2FA.
 - Jobs: PostgreSQL-backed jobs with `pg-boss`; no Redis for MVP.
-- Storage: S3-compatible object storage, preferably Cloudflare R2 for CSV uploads.
 - Billing: Razorpay subscriptions only for SaaS billing.
 - Monitoring: Sentry plus structured logs.
 - Deployment: Vercel for frontend, Render/Railway/Fly.io for backend worker/API, managed PostgreSQL, R2 storage.
 
 Marketplace API assumptions are source-bound:
 
-- Amazon starts with SP-API because it officially supports seller data access for orders, shipments, payments, and related seller workflows.
-- Flipkart has official seller APIs for orders, returns, listings, and settlement/payment concepts.
-- Meesho should start as CSV/report import unless official API access is confirmed during onboarding.
+- Flipkart uses its official third-party OAuth and seller order APIs.
+- Meesho uses the private partner API contract and credentials issued during onboarding; production mapping must be verified against that account-specific contract.
+- No other marketplace or file-import fallback ships in the first release.
 
 Sources checked:
 
-- Amazon SP-API: https://developer.amazonservices.com/
 - Flipkart Seller API: https://seller.flipkart.com/api-docs/FMSAPI.html
 - Flipkart API overview: https://seller.flipkart.com/api-docs/FMPlatOverview.html
 - Meesho supplier portal: https://supplier.meesho.com/
@@ -67,7 +65,7 @@ Core domains:
 - Identity and seller profile.
 - Marketplace connections and credentials.
 - Normalized ecommerce data: products, orders, returns, settlements.
-- Sync and imports.
+- Marketplace synchronization.
 - Profit analytics.
 - SaaS subscription billing.
 - Notifications and audit logs.
@@ -84,7 +82,7 @@ Use these initial entities:
 
 - `User`: Supabase auth user mirror; email, role, status.
 - `SellerProfile`: one business workspace per seller.
-- `Marketplace`: Amazon, Flipkart, Meesho, CSV, future connectors.
+- `Marketplace`: Flipkart and Meesho for the first release.
 - `MarketplaceConnection`: seller connection, status, capabilities, last sync.
 - `MarketplaceCredential`: encrypted tokens/secrets; sensitive.
 - `SyncState`: cursor, last success/failure, retry metadata.
@@ -94,7 +92,6 @@ Use these initial entities:
 - `Order` and `OrderItem`: normalized order model.
 - `Return`: normalized return/RTO/refund/loss data.
 - `Settlement` and `SettlementLine`: reconciliation records.
-- `ImportJob`: CSV import lifecycle and failures.
 - `Notification`: simple Needs Attention alerts.
 - `Subscription`: SaaS plan/trial/status.
 - `AuditLog`: security and sensitive actions.
@@ -106,7 +103,7 @@ Important indexes:
 - Order search: normalized `order_id`, `sku`, optional trigram later.
 - Returns: `(seller_profile_id, return_date)`, `(seller_profile_id, marketplace_id)`.
 - Settlements: `(seller_profile_id, marketplace_id, settlement_date)`, reconciliation status.
-- Sync/import jobs: status, scheduled time, connection id.
+- Sync jobs: status, scheduled time, connection id.
 
 ## Marketplace And Sync Plan
 
@@ -202,8 +199,8 @@ Privacy:
 
 ### Phase 4: First marketplace integration
 
-- Implement Amazon first because SP-API is the richest documented source for orders and payments.
-- Acceptance: read-only connection, auth/token storage, order sync, connection health.
+- Implement Flipkart OAuth and Meesho partner API connections.
+- Acceptance: both providers support encrypted credentials, read-only order sync, and connection health.
 
 ### Phase 5: Unified orders
 
@@ -217,18 +214,18 @@ Privacy:
 
 ### Phase 7: Profit analytics
 
-- Product cost entry, manual SKU mapping, explainable profit calculation inputs.
-- Acceptance: estimated profit and margin display with missing-data indicators.
+- Maintain internal product/SKU records during ingestion and calculate explainable profit inputs.
+- Acceptance: estimated profit and margin display with missing-data indicators; no standalone Product workspace ships.
 
-### Phase 8: CSV/import support
+### Phase 8: Deferred CSV/import support
 
-- Upload, header validation, preview, confirm import, process rows, show failures.
-- Acceptance: Meesho/generic CSV imports normalize into internal models.
+- No upload, parsing, import jobs, routes, or navigation ship in the first release.
+- Acceptance: the API-backed workflow is validated before file import is reconsidered.
 
 ### Phase 9: Dashboard and Needs Attention
 
 - KPIs, trend chart, recent orders, connection health, simple alerts.
-- Acceptance: dashboard shows revenue, orders, estimated profit, return rate, and actionable sync/import/reconciliation issues.
+- Acceptance: dashboard shows revenue, orders, estimated profit, return rate, and actionable sync/reconciliation issues.
 
 ### Phase 10: Subscription
 
@@ -261,15 +258,15 @@ Avoid arbitrary coverage targets; require meaningful tests around risky behavior
 
 P0 before launch:
 
-- Auth, 2FA, seller profile, marketplace connections, Amazon integration, CSV import, orders, returns, settlements, profit, subscription, dashboard, audit/security baseline.
+- Auth, 2FA, seller profile, Flipkart and Meesho connections, order sync, orders, returns, settlements, profit, subscription, dashboard, audit/security baseline.
 
 P1 soon after launch:
 
-- Flipkart integration, better import templates, export reports, notification emails, materialized analytics views, improved SKU mapping.
+- Verified returns/settlements ingestion, export reports, notification emails, materialized analytics views, improved SKU mapping.
 
 P2 future:
 
-- AI suggestions, advanced return prediction, inventory automation, repricing, accounting integrations, warehouse tools, mobile app.
+- CSV import, additional marketplaces, AI suggestions, advanced return prediction, inventory automation, repricing, accounting integrations, warehouse tools, mobile app.
 
 Explicitly out of scope:
 

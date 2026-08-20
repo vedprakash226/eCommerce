@@ -20,6 +20,7 @@ export type NormalizedOrder = {
   refunds?: string;
   returnCosts?: string;
   items: NormalizedOrderItem[];
+  itemsComplete?: boolean;
 };
 export type SyncPage<T> = { records: T[]; nextCursor?: string; hasMore?: boolean };
 

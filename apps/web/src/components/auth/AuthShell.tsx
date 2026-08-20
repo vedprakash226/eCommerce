@@ -16,7 +16,7 @@ export function AuthShell({
       <section className={`auth-shell ${centered ? "auth-centered" : ""}`}>
         <div className="auth-story">
           <div><Brand href="/" /><div className="auth-operational"><span />System operational</div></div>
-          <div className="auth-story-copy"><h2>One dashboard for every marketplace.</h2><p>Track orders, settlements, returns, products and profit from one secure seller workspace.</p></div>
+          <div className="auth-story-copy"><h2>One dashboard for Flipkart and Meesho.</h2><p>Track orders, settlements, returns and profit from one secure seller workspace.</p></div>
           <p className="auth-story-footer">Nexus marketplace operations</p>
         </div>
         <div className="auth-form-panel">
